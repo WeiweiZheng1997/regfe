@@ -1,0 +1,31 @@
+v 3
+d regfe: High-dimensional fixed effects in Stata
+d
+d Linear regression, instrumental variables, logit, PPML and NB2.
+d Includes a native Rust engine and prediction after estimation.
+d No other community-contributed Stata commands are required.
+d
+d Author: Weiwei Zheng, Shanghai Academy of Social Sciences
+d Requires: Stata 16 or newer and a compatible 64-bit platform
+d Distribution-Date: 20261218
+d Version: 2.1.25
+f regfe.ado
+f regfeiv.ado
+f regfelogit.ado
+f regfenbreg.ado
+f regfeppml.ado
+f regfe_load.ado
+f regfe_p.ado
+f regfe.sthlp
+f regfeiv.sthlp
+f regfelogit.sthlp
+f regfenbreg.sthlp
+f regfeppml.sthlp
+f regfe_examples.sthlp
+f regfe_p.sthlp
+f regfe_linux_aarch64.plugin
+f regfe_linux_x86_64.plugin
+f regfe_macos_arm64.plugin
+f regfe_macos_x86_64.plugin
+f regfe_windows.plugin
+f regfe_notices.sthlp

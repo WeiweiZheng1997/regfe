@@ -1,0 +1,3 @@
+v 3
+d High-dimensional fixed-effects estimation by Weiwei Zheng
+p regfe Linear, instrumental-variable and nonlinear models with high-dimensional fixed effects
