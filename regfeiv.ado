@@ -19,7 +19,8 @@
 *===================================================================================*
 
 program define regfeiv, eclass
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
 
     syntax [anything(name=vlist)] [if] [in] [aw fw pw iw], ///
         [ABSorb(string asis) CLUSter(string) VCE(string) ROBust Level(integer 95) ///
@@ -448,7 +449,8 @@ end
 * Dependency-free identification diagnostics implemented in Mata.
 *===================================================================================*
 program define _regfeiv_diag
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax , TOUse(name) YDEP(name) XTWO(string) ZINST(string) ///
         N(integer) K1(integer) K2(integer) KZ(integer) VCE_code(integer) ///
         [XONE(string) CLUSTervars(string) DF_a(real 1) ADDconst(integer 0)]
@@ -610,7 +612,8 @@ end
 
 
 program define _regfeiv_post, eclass
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax , DEPvar(name) ENDOGvars(string) INSTRvars(string) ///
         N(integer) K1(integer) K2(integer) KZ(integer) VCE_code(integer) ///
         [EXOGvars(string) CLUSTervars(string) FETERMS(string) TOUse(name) Level(integer 95) ///
@@ -928,7 +931,8 @@ end
 * Preamble: singleton-observation and absorption-convergence notices.
 *===================================================================================*
 program define _regfeiv_preamble
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     if !c(noisily) exit
 
     local ns 0
@@ -947,7 +951,8 @@ end
 * Official ivregress-compatible z-statistic coefficient display.
 *===================================================================================*
 program define _regfeiv_display_z
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax [, Level(integer 95)]
 
     tempname b V
@@ -1001,7 +1006,8 @@ end
 * Header (above the coefficient table)
 *===================================================================================*
 program define _regfeiv_header
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     if !c(noisily) exit
 
     local nh = e(N_hdfe)
@@ -1105,7 +1111,8 @@ end
 * Footer: identification tests (ivreghdfe style), then the instrument lists.
 *===================================================================================*
 program define _regfeiv_footer
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax [, SY]
     if !c(noisily) exit
 
@@ -1202,7 +1209,8 @@ end
 * Print the "Absorbed degrees of freedom" table (reghdfe/ivreghdfe layout).
 *===================================================================================*
 program define _regfeiv_dof
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     if !c(noisily) exit
     capture confirm matrix e(dof_table)
     if _rc exit 0
@@ -1283,7 +1291,8 @@ void _regfeiv_simcv(real scalar k, real scalar reps, string scalar outname)
 end
 
 program define _regfeiv_simdisp
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax, KZ(integer) KENDOg(integer) LIML(string)
     if `kz' < 1 | `kz' > 100 | `kendog' < 1 | `kendog' > 2 {
         di as txt "Simulated weak-ID thresholds:" _col(42) as txt "<not available>"
@@ -2938,7 +2947,8 @@ end
 
 
 program define _regfeiv_sydisp
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax , KZ(integer) KENDog(integer) LIML(string) [SY]
     if "`sy'" != "sy" {
         _regfeiv_simdisp, kz(`kz') kendog(`kendog') liml("`liml'")
@@ -2990,7 +3000,8 @@ program define _regfeiv_sydisp
 end
 
 program define _regfeiv_table
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     if !c(noisily) exit
     capture confirm matrix regfeiv_fs_b
     if _rc exit
@@ -3170,7 +3181,8 @@ end
 * Print the first-stage regressions (before the second-stage table).
 *===================================================================================*
 program define _regfeiv_firststage
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     if !c(noisily) exit
 
     capture confirm matrix regfeiv_fs_b

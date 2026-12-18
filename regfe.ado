@@ -18,8 +18,8 @@
 *===================================================================================*
 
 program define regfe, eclass
-    version 16
-
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax [anything(name=vlist)] [if] [in] [aw fw pw iw], ///
         [ABSorb(string asis) CLUSter(string) VCE(string) Level(integer 95) ///
          KEEPsingletons NOCONstant RESIDuals(name) ///
@@ -609,7 +609,8 @@ end
 * Drop singleton observations iteratively.
 *===================================================================================*
 program define _regfe_drop_singletons
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     args touse
     macro shift
     local fevars `*'
@@ -633,7 +634,8 @@ end
 * Post a reghdfe-compatible e() set.
 *===================================================================================*
 program define _regfe_post, eclass
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax , DEPvar(name) INDEPvars(string) N(integer) K(integer) ///
         VCE_code(integer) [CLUSTervars(string) FETERMS(string) ///
         NSD(integer 0) NOCONstant TOUse(name) Level(integer 95)]
@@ -656,7 +658,7 @@ program define _regfe_post, eclass
     ereturn scalar r2 = regfe_r2
     ereturn scalar r2_a = regfe_r2_a
     ereturn scalar r2_within = regfe_r2_within
-    ereturn scalar r2_a_within = regfe_r2_a_within
+    ereturn scalar r2_a_within = regfe_r2_a_within 
     ereturn scalar rss = regfe_rss
     ereturn scalar tss = regfe_tss
     ereturn scalar rmse = regfe_rmse
@@ -820,7 +822,8 @@ end
 * Print the estimation header (shown above the coefficient table).
 *===================================================================================*
 program define _regfe_header
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     if !c(noisily) exit
 
     // Solver summary line
@@ -926,7 +929,8 @@ end
 
 
 program define _regfe_display
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax [, Level(integer 95)]
     ereturn display, level(`level')
 end
@@ -936,7 +940,8 @@ end
 * Print the "Absorbed degrees of freedom" footnote (reghdfe layout).
 *===================================================================================*
 program define _regfe_footnote
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     if !c(noisily) exit
 
     capture confirm matrix e(dof_table)

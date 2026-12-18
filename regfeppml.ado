@@ -16,8 +16,8 @@
 *===================================================================================*
 
 program define regfeppml, eclass
-    version 16
-
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax [anything(name=vlist)] [if] [in] [aw fw pw iw], ///
         [ABSorb(string asis) CLUSter(string) VCE(string) Level(integer 95) ///
          EXPOsure(varname) OFFSET(varname) RESIDuals(name) ///
@@ -315,7 +315,8 @@ end
 * Post a regfeppml-compatible e() set.
 *===================================================================================*
 program define _regfeppml_post, eclass
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax , DEPvar(name) INDEPvars(string) N(integer) K(integer) ///
         VCE_code(integer) [CLUSTervars(string) FETERMS(string) ///
         TOUse(name) Level(integer 95)]
@@ -398,7 +399,8 @@ end
 * Print the estimation header.
 *===================================================================================*
 program define _regfeppml_header
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     if !c(noisily) exit
     local acc "failed"
     if e(regfe_converged) == 1 local acc "passed"
@@ -455,7 +457,8 @@ end
 
 
 program define _regfeppml_display
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax [, Level(integer 95)]
     ereturn display, level(`level')
 end

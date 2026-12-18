@@ -3,7 +3,8 @@
 *! The caller defines `program regfe_plugin, plugin using(...)` itself, because
 *! Stata drops programs defined inside a subprogram when it returns.
 program define regfe_load, rclass
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     local os_tag ""
     local arch_tag ""
     local machine = lower("`c(machine_type)'")
