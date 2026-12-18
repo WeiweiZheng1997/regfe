@@ -3019,7 +3019,23 @@ program define _regfeiv_table
     local nb : word count `bnames'
     local dfri = e(df_r)
 
-    local varlist "`enl' `exl' `ivl'"
+    // Control-function terms are stored in e(b) as _cf_<endogvar>. Include
+    // them immediately after the endogenous regressors in the compact table,
+    // but only in the second-stage column (first-stage matrices do not carry
+    // these terms).
+    local cfl ""
+    foreach ev of local enl {
+        foreach nm of local bnames {
+            if "`nm'" == "_cf_`ev'" {
+                local cfl "`cfl' _cf_`ev'"
+                continue, break
+            }
+        }
+    }
+
+    // Table order: endogenous regressors (plus CF fitted terms), excluded
+    // instruments, included exogenous controls, then constant.
+    local varlist "`enl' `cfl' `ivl' `exl'"
     local has_cons 0
     foreach nm of local fsn {
         if "`nm'" == "_cons" local has_cons 1
