@@ -1,4 +1,4 @@
-{smcl}
+﻿{smcl}
 {* *! version 1.6.2 18dec2026}{...}
 {vieweralsosee "[R] ivregress" "help ivregress"}{...}
 {vieweralsosee "ivreghdfe" "help ivreghdfe"}{...}
@@ -763,3 +763,4 @@ Econometrics." {it:Journal of Human Resources} 50(2): 420-445.
 
 {pstd}
 {helpb regfe}, {helpb regfelogit}, {helpb regfeppml}, {helpb regfenbreg}, {helpb ivregress}, {helpb ivreghdfe}, {helpb ivreg2}, {helpb ranktest}, {helpb xhdfe}, {helpb regflow}{p_end}
+
