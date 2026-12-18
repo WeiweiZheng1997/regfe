@@ -3056,6 +3056,49 @@ program define _regfeiv_table
     }
     if `has_cons' local varlist "`varlist' _cons"
 
+    // Build a regflow-style one-line table note from the current e() results.
+    local se_note "Standard errors in parentheses."
+    if "`e(vce)'" == "robust" {
+        local se_note "Heteroskedasticity-robust standard errors in parentheses."
+    }
+    else if "`e(vce)'" == "cluster" {
+        local se_note "Standard errors in parentheses are clustered"
+        if "`e(clustvar)'" != "" local se_note "`se_note' at the `e(clustvar)' level"
+        local se_note "`se_note'."
+    }
+    local fe_note "No fixed effects absorbed"
+    local absvars "`e(absvars)'"
+    local fe_clean ""
+    foreach av of local absvars {
+        local av = trim("`av'")
+        if "`av'" != "" & strpos(" `fe_clean' ", " `av' ") == 0 {
+            local fe_clean "`fe_clean' `av'"
+        }
+    }
+    local fe_clean = strtrim("`fe_clean'")
+    if "`fe_clean'" != "" {
+        local fe_words : word count `fe_clean'
+        if `fe_words' == 1 {
+            local fe_note "All regressions include `fe_clean' fixed effects"
+        }
+        else if `fe_words' == 2 {
+            local fe1 : word 1 of `fe_clean'
+            local fe2 : word 2 of `fe_clean'
+            local fe_note "All regressions include `fe1' and `fe2' fixed effects"
+        }
+        else {
+            local fe_list ""
+            local fi = 0
+            foreach av of local fe_clean {
+                local ++fi
+                if `fi' == 1 local fe_list "`av'"
+                else if `fi' == `fe_words' local fe_list "`fe_list', and `av'"
+                else local fe_list "`fe_list', `av'"
+            }
+            local fe_note "All regressions include `fe_list' fixed effects"
+        }
+    }
+
     local pre 1
     foreach v of local varlist {
         local l = strlen("`v'")
@@ -3064,7 +3107,8 @@ program define _regfeiv_table
     local l = strlen("R-squared")
     if `l' > `pre' local pre = `l'
     local pre = `pre' + 2
-    local cw 13
+    if `pre' < 34 local pre 34
+    local cw 20
     local tot = `pre' + `ncol'*`cw'
     local title "First-stage and second-stage regressions"
     local tl = strlen("`title'")
@@ -3148,7 +3192,7 @@ program define _regfeiv_table
         di
         di as txt %`pre's "" _continue
         forvalues c = 1/`ncol' {
-            di as txt %`cw's "`sec`c''" _continue
+            di as res %`cw's "`sec`c''" _continue
         }
         di
     }
@@ -3172,8 +3216,121 @@ program define _regfeiv_table
         }
         di
     }
+
+    // IV diagnostics are reported once per row, in the first statistic cell.
+    local diag_shown 0
+    capture local diag_v = e(idstat)
+    if !_rc & "`diag_v'" != "" & "`diag_v'" != "." {
+        local diag_p = ""
+        capture local diag_p = e(idp)
+        if "`diag_p'" == "" | "`diag_p'" == "." local diag_p ""
+        else local diag_p " (" + strtrim(string(`diag_p', "%5.4f")) + ")"
+        local diag_lab "Kleibergen-Paap rk LM"
+        capture local diag_df = e(iddf)
+        if !_rc & "`diag_df'" != "" & "`diag_df'" != "." {
+            local diag_lab "Kleibergen-Paap rk LM (df=`diag_df')"
+        }
+        local diag_val = strtrim(string(`diag_v', "%9.3fc")) + "`diag_p'"
+        if !`diag_shown' di as txt "{hline `tot'}"
+        di as txt %`pre's "`diag_lab'" _continue
+        di as res %`cw's "`diag_val'" _continue
+        forvalues c = 2/`ncol' {
+            di as txt %`cw's "" _continue
+        }
+        di
+        local diag_shown 1
+    }
+    capture local diag_v = e(cdf)
+    if !_rc & "`diag_v'" != "" & "`diag_v'" != "." {
+        local diag_val = strtrim(string(`diag_v', "%9.3fc"))
+        if !`diag_shown' di as txt "{hline `tot'}"
+        di as txt %`pre's "Cragg-Donald Wald F" _continue
+        di as res %`cw's "`diag_val'" _continue
+        forvalues c = 2/`ncol' {
+            di as txt %`cw's "" _continue
+        }
+        di
+        local diag_shown 1
+    }
+    capture local diag_v = e(widstat)
+    if !_rc & "`diag_v'" != "" & "`diag_v'" != "." {
+        local diag_val = strtrim(string(`diag_v', "%9.3fc"))
+        if !`diag_shown' di as txt "{hline `tot'}"
+        di as txt %`pre's "Kleibergen-Paap rk Wald F" _continue
+        di as res %`cw's "`diag_val'" _continue
+        forvalues c = 2/`ncol' {
+            di as txt %`cw's "" _continue
+        }
+        di
+        local diag_shown 1
+    }
+    capture local jdf = e(jdf)
+    capture local diag_v = e(j)
+    if !_rc & "`jdf'" != "" & `jdf' > 0 & "`diag_v'" != "" & "`diag_v'" != "." {
+        local diag_p = ""
+        capture local diag_p = e(jp)
+        if "`diag_p'" == "" | "`diag_p'" == "." local diag_p ""
+        else local diag_p " (" + strtrim(string(`diag_p', "%5.4f")) + ")"
+        local diag_val = strtrim(string(`diag_v', "%9.3fc")) + "`diag_p'"
+        if !`diag_shown' di as txt "{hline `tot'}"
+        di as txt %`pre's "Hansen J" _continue
+        di as res %`cw's "`diag_val'" _continue
+        forvalues c = 2/`ncol' {
+            di as txt %`cw's "" _continue
+        }
+        di
+        local diag_shown 1
+    }
+    capture local diag_v = e(sargan)
+    if !_rc & "`diag_v'" != "" & "`diag_v'" != "." {
+        local diag_p = ""
+        capture local diag_p = e(sarganp)
+        if "`diag_p'" == "" | "`diag_p'" == "." local diag_p ""
+        else local diag_p " (" + strtrim(string(`diag_p', "%5.4f")) + ")"
+        local diag_val = strtrim(string(`diag_v', "%9.3fc")) + "`diag_p'"
+        if !`diag_shown' di as txt "{hline `tot'}"
+        di as txt %`pre's "Sargan" _continue
+        di as res %`cw's "`diag_val'" _continue
+        forvalues c = 2/`ncol' {
+            di as txt %`cw's "" _continue
+        }
+        di
+        local diag_shown 1
+    }
+    capture local diag_v = e(arf)
+    if !_rc & "`diag_v'" != "" & "`diag_v'" != "." {
+        local diag_p = ""
+        capture local diag_p = e(arfp)
+        if "`diag_p'" == "" | "`diag_p'" == "." local diag_p ""
+        else local diag_p " (" + strtrim(string(`diag_p', "%5.4f")) + ")"
+        local diag_val = strtrim(string(`diag_v', "%9.3fc")) + "`diag_p'"
+        if !`diag_shown' di as txt "{hline `tot'}"
+        di as txt %`pre's "Anderson-Rubin Wald F" _continue
+        di as res %`cw's "`diag_val'" _continue
+        forvalues c = 2/`ncol' {
+            di as txt %`cw's "" _continue
+        }
+        di
+        local diag_shown 1
+    }
+    capture local diag_v = e(sstat)
+    if !_rc & "`diag_v'" != "" & "`diag_v'" != "." {
+        local diag_p = ""
+        capture local diag_p = e(sstatp)
+        if "`diag_p'" == "" | "`diag_p'" == "." local diag_p ""
+        else local diag_p " (" + strtrim(string(`diag_p', "%5.4f")) + ")"
+        local diag_val = strtrim(string(`diag_v', "%9.3fc")) + "`diag_p'"
+        if !`diag_shown' di as txt "{hline `tot'}"
+        di as txt %`pre's "Stock-Wright S" _continue
+        di as res %`cw's "`diag_val'" _continue
+        forvalues c = 2/`ncol' {
+            di as txt %`cw's "" _continue
+        }
+        di
+        local diag_shown 1
+    }
     di as txt "{hline `tot'}"
-    di as txt "Standard errors in parentheses; * p<0.10, ** p<0.05, *** p<0.01"
+    di as txt "Notes: `fe_note'. `se_note' * p<0.10, ** p<0.05, *** p<0.01."
 end
 
 

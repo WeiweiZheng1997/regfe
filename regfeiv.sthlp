@@ -129,8 +129,9 @@ the first-stage tables look like those of {helpb ivregress} 2sls and
 first and the second-stage header, coefficient table and diagnostics follow.
 With the additional {cmd:table} option a compact table-style side-by-side
 table of all first-stage regressions and the second-stage regression
-(coefficients with significance stars, standard errors in parentheses, N and
-R-squared) is printed at the end; {cmd:first} alone does not print it.{p_end}
+(coefficients with significance stars, standard errors in parentheses, N,
+R-squared, and available IV diagnostics reported once in the first statistic
+cell) is printed at the end; {cmd:first} alone does not print it.{p_end}
 
 {pstd}After the coefficient table {helpb regfeiv} reports a complete set of
 identification diagnostics computed internally from the residuals produced
