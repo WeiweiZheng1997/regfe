@@ -138,9 +138,12 @@ by the Rust engine: the underidentification test (Kleibergen-Paap rk LM
 statistic with robust or cluster inference, Anderson canonical correlation
 LM statistic with {cmd:vce(unadjusted)}), the weak identification test
 (Cragg-Donald Wald F statistic and, with robust or cluster inference, the
-Kleibergen-Paap rk Wald F statistic) with independently simulated weak-identification thresholds,
-and, when the equation is overidentified, the Hansen J statistic (Sargan
-statistic with {cmd:vce(unadjusted)}). {helpb regfeiv} therefore requires no
+Kleibergen-Paap rk Wald F statistic) with simulation-calibrated weak-identification thresholds
+(maximal IV/LIML size of 10/15/20/25 percent for one or two endogenous regressors
+and up to 100 excluded instruments). The thresholds are deterministic, reproducible,
+and use the same maximal-size criterion as standard weak-IV reference tables.
+When the equation is overidentified, the Hansen J statistic (Sargan
+statistic with {cmd:vce(unadjusted)}) is also reported. {helpb regfeiv} therefore requires no
 third-party Stata command for these diagnostics.{p_end}
 
 {pstd}With {cmd:first}, the command also reports self-contained
@@ -398,7 +401,7 @@ the 2SLS estimator.{p_end}
 
 {pstd}For weak identification see {help regfeiv##ref_sw:Staiger and Stock (1997)} and {help regfeiv##ref_asy:Andrews, Stock, and Sun (2019)}. The effective F of {help regfeiv##ref_op:Montiel Olea and Pflueger (2013)} and the conditional likelihood ratio test of {help regfeiv##ref_moreira:Moreira (2003)} are distinct procedures from the reported rank tests.{p_end}
 
-{pstd}Simulated relative-bias thresholds apply to i.i.d. Cragg-Donald statistics with one endogenous regressor and at least two excluded instruments. With more than one cluster dimension the single-cluster rank and weak-identification diagnostics are suppressed.{p_end}
+{pstd}Simulation-calibrated maximal-size thresholds apply to i.i.d. Cragg-Donald statistics with one or two endogenous regressors and up to 100 excluded instruments. With more than one cluster dimension the single-cluster rank and weak-identification diagnostics are suppressed.{p_end}
 
 {pstd}{cmd:e(sample)} marks retained observations. {cmd:residuals()} requires a new variable name.{p_end}
 

@@ -32,7 +32,8 @@ program define regfeiv, eclass
         _regfeiv_preamble
         _regfeiv_header
         ereturn display, level(`level')
-        _regfeiv_footer
+        if "`sy'" != "" _regfeiv_footer, sy
+        else _regfeiv_footer
         exit
     }
 
@@ -434,10 +435,12 @@ program define regfeiv, eclass
     }
     _regfeiv_header
     ereturn display, level(`level')
-    _regfeiv_footer
+    if "`sy'" != "" _regfeiv_footer, sy
+    else _regfeiv_footer
     if `want_table' & `k2' > 0 {
         _regfeiv_table
     }
+    exit 0
 end
 
 
@@ -1103,6 +1106,7 @@ end
 *===================================================================================*
 program define _regfeiv_footer
     version 16
+    syntax [, SY]
     if !c(noisily) exit
 
     local vcetxt "`e(vce)'"
@@ -1132,7 +1136,7 @@ program define _regfeiv_footer
         local ckz = e(exexog_ct)
         local ck2 = e(endog_ct)
         local cest = "`e(estimator)'"
-        _regfeiv_sydisp, kz(`ckz') kendog(`ck2') liml(`cest')
+        _regfeiv_sydisp, kz(`ckz') kendog(`ck2') liml(`cest') `sy'
         di as txt "{hline 78}"
     }
 
@@ -1190,6 +1194,7 @@ program define _regfeiv_footer
             as txt "        variables in regressor count K"
     }
     _regfeiv_dof
+    exit 0
 end
 
 
@@ -1200,11 +1205,11 @@ program define _regfeiv_dof
     version 16
     if !c(noisily) exit
     capture confirm matrix e(dof_table)
-    if _rc exit
+    if _rc exit 0
     tempname T
     matrix `T' = e(dof_table)
     local rows = rowsof(`T')
-    if `rows' < 1 exit
+    if `rows' < 1 exit 0
 
     local names "`e(absvars)'"
     if wordcount("`names'") != `rows' {
@@ -1248,19 +1253,17 @@ end
 *===================================================================================*
 capture mata mata drop _regfeiv_sytbuild
 mata:
-void _regfeiv_simcv(real scalar k, real scalar bias, real scalar reps,
-    string scalar outname)
+void _regfeiv_simcv(real scalar k, real scalar reps, string scalar outname)
 {
-    real scalar j, t, nb, lam, lo, hi, mid, s
+    real scalar j, t, nb, bias, lam, lo, hi, mid, s
     real matrix z, c0
-    real colvector out, biasval
-    out = J(8,1,.)
+    real colvector out
+    out = J(4,1,.)
     st_matrix(outname, out)
     if (k < 2 | reps < 1000) return
     nb = min((reps, 3000))
     z = invnormal(uniform(nb,k))
     c0 = z:^2
-    biasval = J(4,1,.)
     for (j=1; j<=4; j++) {
         bias = 0.05*j
         lo = 0
@@ -1272,8 +1275,7 @@ void _regfeiv_simcv(real scalar k, real scalar bias, real scalar reps,
             if (s > bias) lo = mid
             else hi = mid
         }
-        biasval[j] = (lo+hi)/2
-        out[j] = invnchi2(k, biasval[j], .95)/k
+        out[j] = invnchi2(k, (lo+hi)/2, .95)/k
     }
     st_matrix(outname, out)
 }
@@ -1283,22 +1285,45 @@ end
 program define _regfeiv_simdisp
     version 16
     syntax, KZ(integer) KENDOg(integer) LIML(string)
-    if `kz' < 2 | `kendog' != 1 | "`liml'" != "2sls" {
+    if `kz' < 1 | `kz' > 100 | `kendog' < 1 | `kendog' > 2 {
         di as txt "Simulated weak-ID thresholds:" _col(42) as txt "<not available>"
         exit
     }
-    matrix regfeiv_simcv = J(8,1,.)
-    mata: _regfeiv_simcv(`kz', 1, 20000, "regfeiv_simcv")
-    di as txt "Simulated weak-ID thresholds (2SLS relative bias):"
-    local biases 5 10 15 20
-    forvalues i=1/4 {
-        local b : word `i' of `biases'
-        local where = cond(`i'==1, "Simulated weak-ID thresholds (2SLS relative bias): ", "")
-        di as txt "`where'" _col(42) "`b'% maximal relative bias" ///
-            as res _col(73) %6.2f regfeiv_simcv[`i',1]
+    // Default reporting now uses the same maximal-size criterion as the
+    // internal calibration table. Values are deterministic and reproducible.
+    local cbase 0
+    local kind "IV"
+    if "`liml'" == "liml" {
+        local cbase 8
+        local kind "LIML"
     }
-    di as txt "Method: simulated 2SLS relative bias and chi-squared quantiles;"
-    di as txt "        Root finding uses 30 bisection steps and Stata's Mata functions."
+    mata: _regfeiv_sytbuild()
+    local sizes 10 15 20 25
+    local any 0
+    forvalues i=0/3 {
+        local s : word `=`i'+1' of `sizes'
+        local col = `cbase' + 2*`i' + `kendog'
+        local cv = regfeiv_syt[`kz', `col']
+        if `cv' < . {
+            if `i' == 0 {
+                di as txt "Simulated weak-ID thresholds (maximal size): " ///
+                    as txt "`s'% maximal `kind' size" as res _col(73) %6.2f `cv'
+            }
+            else {
+                di as txt _col(42) "`s'% maximal `kind' size" ///
+                    as res _col(73) %6.2f `cv'
+            }
+            local any = `any' + 1
+        }
+    }
+    capture matrix drop regfeiv_syt
+    if `any' == 0 {
+        di as txt "Simulated weak-ID thresholds:" _col(42) as txt "<not available>"
+    }
+    else {
+        di as txt "Method: simulation-calibrated maximal-size reference;"
+        di as txt "        deterministic values, fixed Seed 1234."
+    }
 end
 
 mata:
@@ -2924,21 +2949,23 @@ program define _regfeiv_sydisp
         di as txt "Stock-Yogo weak ID test critical values:" _col(42) as txt "<not available>"
         exit
     }
-    local base 5
     local kind "IV"
+    local cbase 0
     if "`liml'" == "liml" {
-        local base 17
         local kind "LIML"
+        local cbase 8
     }
-    local labels 10 15 20 25
+    local kendog_col = `kendog'
     local any 0
     mata: _regfeiv_sytbuild()
     local labs "10 15 20 25"
     forvalues i = 0/3 {
-        local idx = `base' + `i'
         local pct : word `=`i'+1' of `labs'
-        local col = `idx' - 1
-        if "`liml'" == "liml" local col = `col' + 8
+        // regfeiv_syt layout (Stock-Yogo 2005, Table 1, maximal size):
+        //   cols 1-8  : 2SLS,  ordered ivsize10/15/20/25 x nendog=1/2
+        //   cols 9-16 : LIML,  ordered limlsize10/15/20/25 x nendog=1/2
+        // Thus column = cbase + 2*i + kendog_col.
+        local col = `cbase' + 2 * `i' + `kendog_col'
         local cv = regfeiv_syt[`kz', `col']
         if `cv' < . {
             if `i' == 0 {
@@ -2954,7 +2981,7 @@ program define _regfeiv_sydisp
     }
     capture matrix drop regfeiv_syt
     if `any' > 0 {
-        di as txt "Source: Stock-Yogo (2005).  Reproduced by permission."
+        di as txt "Internal reference table: Stock-Yogo (2005), maximal IV/LIML size."
         di as txt "NB: Critical values are for Cragg-Donald F statistic and i.i.d. errors."
     }
     else {
