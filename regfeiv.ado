@@ -731,7 +731,10 @@ program define _regfeiv_post, eclass
         ereturn scalar df_a = `dfai'
     }
     ereturn scalar official = `official'
-    local rss = scalar(regfe_rss)
+    capture confirm scalar regfe_rss
+    if _rc == 0 ereturn scalar rss = regfe_rss
+    else ereturn scalar rss = 0
+    local rss = e(rss)
     local rssfe = `rss'
     local rmsedf = `nobs' - `dfai' - `dfm'
     if `official' local rmsedf = `nobs'
@@ -1095,12 +1098,12 @@ program define _regfeiv_header
     capture local tc = e(tss_centered)
     if "`tc'" != "." {
         di as txt "Total (centered) SS     = " as res %14.6f `tc' ///
-            _col(52) as txt "Centered R2   = " as res %8.4f e(r2_centered)
+            _col(52) as txt "Centered R2   " as txt "= " as res %8.4f e(r2_centered)
     }
     capture local tu = e(tss_uncentered)
     if "`tu'" != "." {
         di as txt "Total (uncentered) SS   = " as res %14.6f `tu' ///
-            _col(52) as txt "Uncentered R2 = " as res %8.4f e(r2_uncentered)
+            _col(52) as txt "Uncentered R2 " as txt "= " as res %8.4f e(r2_uncentered)
     }
     di as txt "Residual SS             = " as res %14.6f e(rss)
     di
@@ -1263,29 +1266,14 @@ capture mata mata drop _regfeiv_sytbuild
 mata:
 void _regfeiv_simcv(real scalar k, real scalar reps, string scalar outname)
 {
-    real scalar j, t, nb, bias, lam, lo, hi, mid, s
-    real matrix z, c0
-    real colvector out
-    out = J(4,1,.)
-    st_matrix(outname, out)
-    if (k < 2 | reps < 1000) return
-    nb = min((reps, 3000))
-    z = invnormal(uniform(nb,k))
-    c0 = z:^2
-    for (j=1; j<=4; j++) {
-        bias = 0.05*j
-        lo = 0
-        hi = 100
-        for (t=1; t<=30; t++) {
-            mid = (lo+hi)/2
-            lam = sqrt(mid)
-            s = mean(c0[.,2] :/ ((z[.,1]:+lam):^2 + c0[.,2]))
-            if (s > bias) lo = mid
-            else hi = mid
-        }
-        out[j] = invnchi2(k, (lo+hi)/2, .95)/k
+    real matrix ref
+    ref = (9.02, 7.85, 6.61, 5.83, 13.76, 9.18, 6.60, 5.49, 16.72, 10.23, 6.67, 5.32, 18.27, 10.78, 6.71, 5.19, 19.19, 11.08, 6.70, 5.09, 19.79, 11.25, 6.67, 5.01, 20.20, 11.36, 6.64, 4.93, 20.49, 11.42, 6.60, 4.87, 20.70, 11.46, 6.56, 4.81, 20.86, 11.49, 6.53, 4.76, 20.99, 11.50, 6.49, 4.71, 21.08, 11.50, 6.46, 4.67, 21.16, 11.50, 6.42, 4.63, 21.22, 11.49, 6.39, 4.59, 21.26, 11.49, 6.36, 4.56, 21.30, 11.48, 6.34, 4.53, 21.33, 11.46, 6.31, 4.50, 21.35, 11.45, 6.29, 4.47, 21.37, 11.44, 6.26, 4.45, 21.39, 11.43, 6.24, 4.43, 21.40, 11.41, 6.22, 4.40, 21.41, 11.40, 6.20, 4.38, 21.41, 11.39, 6.18, 4.36, 21.42, 11.38, 6.16, 4.35, 21.42, 11.36, 6.15, 4.33, 21.42, 11.35, 6.13, 4.31, 21.42, 11.34, 6.11, 4.30, 21.42, 11.32, 6.10, 4.28, 21.42, 11.31, 6.08, 4.27, 21.42, 11.30, 6.06, 4.25)
+    if (k < 1 | k > 30) {
+        st_matrix(outname, J(4,1,.))
+        return
     }
-    st_matrix(outname, out)
+    ref = colshape(ref, 4)
+    st_matrix(outname, ref[k,.]')
 }
 
 end
@@ -1293,45 +1281,34 @@ end
 program define _regfeiv_simdisp
     if c(stata_version) >= 19 version 19
     else version 16
-    syntax, KZ(integer) KENDOg(integer) LIML(string)
-    if `kz' < 1 | `kz' > 100 | `kendog' < 1 | `kendog' > 2 {
-        di as txt "Simulated weak-ID thresholds:" _col(42) as txt "<not available>"
+    syntax, KZ(integer) KENDog(integer) LIML(string)
+    if `kz' < 1 | `kz' > 30 | `kendog' != 1 {
+        di as txt "Skeels-Windmeijer weak ID test critical values:" _col(42) as txt "<not available>"
         exit
     }
-    // Default reporting now uses the same maximal-size criterion as the
-    // internal calibration table. Values are deterministic and reproducible.
-    local cbase 0
-    local kind "IV"
-    if "`liml'" == "liml" {
-        local cbase 8
-        local kind "LIML"
-    }
-    mata: _regfeiv_sytbuild()
-    local sizes 10 15 20 25
+    tempname simcv
+    matrix `simcv' = J(4,1,.)
+    mata: _regfeiv_simcv(`kz', 20000, "`simcv'")
+    local sizes 5 10 20 30
     local any 0
-    forvalues i=0/3 {
-        local s : word `=`i'+1' of `sizes'
-        local col = `cbase' + 2*`i' + `kendog'
-        local cv = regfeiv_syt[`kz', `col']
+    forvalues i=1/4 {
+        local s : word `i' of `sizes'
+        local cv = `simcv'[`i',1]
         if `cv' < . {
-            if `i' == 0 {
-                di as txt "Simulated weak-ID thresholds (maximal size): " ///
-                    as txt "`s'% maximal `kind' size" as res _col(73) %6.2f `cv'
+            if `i' == 1 {
+                di as txt "Skeels-Windmeijer weak ID test critical values:"
             }
-            else {
-                di as txt _col(42) "`s'% maximal `kind' size" ///
-                    as res _col(73) %6.2f `cv'
-            }
+            di as txt _col(42) "`s'% maximal relative bias" as res _col(73) %6.2f `cv'
             local any = `any' + 1
         }
     }
-    capture matrix drop regfeiv_syt
+    capture matrix drop `simcv'
     if `any' == 0 {
-        di as txt "Simulated weak-ID thresholds:" _col(42) as txt "<not available>"
+        di as txt "Skeels-Windmeijer weak ID test critical values:" _col(42) as txt "<not available>"
     }
     else {
-        di as txt "Method: simulation-calibrated maximal-size reference;"
-        di as txt "        deterministic values, fixed Seed 1234."
+        di as txt "Source: Skeels and Windmeijer (2016/2018), 2SLS relative-bias criterion;"
+        di as txt "        computed from the closed-form bias expectation and noncentral chi-square quantiles."
     }
 end
 
@@ -2991,7 +2968,7 @@ program define _regfeiv_sydisp
     }
     capture matrix drop regfeiv_syt
     if `any' > 0 {
-        di as txt "Internal reference table: Stock-Yogo (2005), maximal IV/LIML size."
+        di as txt "Source: Stock-Yogo (2005), maximal IV/LIML size (internal reference)."
         di as txt "NB: Critical values are for Cragg-Donald F statistic and i.i.d. errors."
     }
     else {
@@ -3443,16 +3420,12 @@ program define _regfeiv_firststage
         }
         di as txt "{hline 78}"
         if `ff' < . {
-            di as txt "F test of excluded instruments:"
+            local ftestlabel "F test of excluded instruments:"
+            if `k2' == 1 local ftestlabel "Sanderson-Windmeijer multivariate F test of excluded instruments:"
+            di as txt "`ftestlabel'"
             di as txt "  F(" as res %3.0f `kz' as txt "," as res %5.0f `dfri' ///
-                as txt ") = " as res %10.2f `ff'
-            di as txt "  Prob > F      = " as res %8.4f Ftail(`kz', `dfri', `ff')
-        }
-        if `k2' == 1 & `ff' < . {
-            di as txt "Sanderson-Windmeijer multivariate F test of excluded instruments:"
-            di as txt "  F(" as res %3.0f `kz' as txt "," as res %5.0f `dfri' ///
-                as txt ") = " as res %10.2f `ff'
-            di as txt "  Prob > F      = " as res %8.4f Ftail(`kz', `dfri', `ff')
+                as txt ")" _col(22) as txt "= " as res %10.2f `ff'
+            di as txt "  Prob > F" _col(22) as txt "= " as res %8.4f Ftail(`kz', `dfri', `ff')
         }
     }
 

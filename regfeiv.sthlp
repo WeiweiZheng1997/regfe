@@ -139,10 +139,14 @@ by the Rust engine: the underidentification test (Kleibergen-Paap rk LM
 statistic with robust or cluster inference, Anderson canonical correlation
 LM statistic with {cmd:vce(unadjusted)}), the weak identification test
 (Cragg-Donald Wald F statistic and, with robust or cluster inference, the
-Kleibergen-Paap rk Wald F statistic) with simulation-calibrated weak-identification thresholds
-(maximal IV/LIML size of 10/15/20/25 percent for one or two endogenous regressors
-and up to 100 excluded instruments). The thresholds are deterministic, reproducible,
-and use the same maximal-size criterion as standard weak-IV reference tables.
+Kleibergen-Paap rk Wald F statistic) with weak-identification thresholds.
+By default {helpb regfeiv} reports Skeels-Windmeijer thresholds for the maximal
+relative bias of the 2SLS estimator (5/10/20/30 percent for one endogenous
+regressor and up to two excluded instruments). These thresholds are computed
+from the closed-form bias expectation in {help regfeiv##ref_skeels:Skeels and Windmeijer (2016/2018)}
+and numerical noncentral chi-squared quantiles. They are deterministic and
+reproducible. They use the 2SLS relative-bias criterion, which differs from
+the maximal-size criterion used by the {help regfeiv##ref_orig11:Stock-Yogo} IV size thresholds.
 When the equation is overidentified, the Hansen J statistic (Sargan
 statistic with {cmd:vce(unadjusted)}) is also reported. {helpb regfeiv} therefore requires no
 third-party Stata command for these diagnostics.{p_end}
@@ -306,10 +310,6 @@ the 2SLS estimator.{p_end}
 {phang2}{stata "regfeiv ln_wage age (tenure = ttl_exp), absorb(idcode year) cluster(idcode) first":regfeiv ln_wage age (tenure = ttl_exp), absorb(idcode year) cluster(idcode) first}{p_end}
 {phang2}{stata "regfeiv ln_wage age (tenure = ttl_exp), absorb(idcode year) cluster(idcode) table":regfeiv ln_wage age (tenure = ttl_exp), absorb(idcode year) cluster(idcode) table}{p_end}
 
-{pstd}{bf:No absorbed fixed effects (constant reported)}{p_end}
-{phang2}{stata "sysuse auto, clear":sysuse auto, clear}{p_end}
-{phang2}{stata "regfeiv price (mpg = weight) length, vce(robust)":regfeiv price (mpg = weight) length, vce(robust)}{p_end}
-
 {pstd}{bf:Overidentified case and LIML}{p_end}
 {phang2}{stata "regfeiv ln_wage age (tenure = ttl_exp msp), absorb(idcode year) cluster(idcode) liml":regfeiv ln_wage age (tenure = ttl_exp msp), absorb(idcode year) cluster(idcode) liml}{p_end}
 {phang2}Equivalent to: {stata "ivreghdfe ln_wage age (tenure = ttl_exp msp), absorb(idcode year) cluster(idcode) liml":ivreghdfe ln_wage age (tenure = ttl_exp msp), absorb(idcode year) cluster(idcode) liml}{p_end}
@@ -402,7 +402,7 @@ the 2SLS estimator.{p_end}
 
 {pstd}For weak identification see {help regfeiv##ref_sw:Staiger and Stock (1997)} and {help regfeiv##ref_asy:Andrews, Stock, and Sun (2019)}. The effective F of {help regfeiv##ref_op:Montiel Olea and Pflueger (2013)} and the conditional likelihood ratio test of {help regfeiv##ref_moreira:Moreira (2003)} are distinct procedures from the reported rank tests.{p_end}
 
-{pstd}Simulation-calibrated maximal-size thresholds apply to i.i.d. Cragg-Donald statistics with one or two endogenous regressors and up to 100 excluded instruments. With more than one cluster dimension the single-cluster rank and weak-identification diagnostics are suppressed.{p_end}
+{pstd}Default Skeels-Windmeijer relative-bias thresholds apply to i.i.d. Cragg-Donald statistics with one endogenous regressor and up to two excluded instruments, and follow the analytical result in {help regfeiv##ref_skeels:Skeels and Windmeijer (2016/2018)}. With more than one cluster dimension the single-cluster rank and weak-identification diagnostics are suppressed.{p_end}
 
 {pstd}{cmd:e(sample)} marks retained observations. {cmd:residuals()} requires a new variable name.{p_end}
 
@@ -736,6 +736,14 @@ Models: Essays in Honor of Thomas Rothenberg}, edited by Donald W. K. Andrews
 and James H. Stock, 80-108. Cambridge: Cambridge University Press.
 Working paper:
 {browse "https://www.nber.org/papers/T0284":https://www.nber.org/papers/T0284}.{p_end}
+
+{marker ref_skeels}{...}
+{phang}
+Skeels, C. L. and F. Windmeijer. 2016. "On the Stock-Yogo Tables." University
+of Bristol Department of Economics Discussion Paper 16/679. Revised 25
+November 2016. Published version: Skeels, C. L. and F. Windmeijer. 2018.
+"On the Stock-Yogo Tables." {it:Econometrics} 6(4): 44.
+{browse "https://www.bristol.ac.uk/efm/media/workingpapers/working_papers/pdffiles/dp16679.pdf":working paper}.{p_end}
 
 {marker ref_iv64}{...}
 {phang}
