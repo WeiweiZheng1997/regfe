@@ -22,7 +22,7 @@
 {viewerjumpto "Stored results" "regfe##results"}{...}
 {viewerjumpto "References" "regfe##references"}{...}
 {viewerjumpto "Author" "regfe##author"}{...}
-{viewerjumpto "See also" "regfe##seealso"}{...}
+{viewerjumpto "Also see" "regfe##seealso"}{...}
 {marker title}{...}
 {title:Title}
 
@@ -1105,7 +1105,7 @@ White, H. 1980. "A heteroskedasticity-consistent covariance matrix estimator and
 {phang2}Homepage: {browse "https://weiweizheng.eu.org":https://weiweizheng.eu.org}{p_end}
 
 {marker seealso}{...}
-{title:See also}
+{title:Also see}
 
 {pstd}
 {helpb regress}, {helpb reghdfe}, {helpb xhdfe}, {helpb fereg}, {helpb regfelogit}, {helpb regfeppml}, {helpb regfenbreg}, {helpb regfeiv}, {helpb regflow}, {helpb regfe_examples} {p_end}

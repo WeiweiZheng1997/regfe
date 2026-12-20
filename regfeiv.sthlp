@@ -15,7 +15,7 @@
 {viewerjumpto "Stored results" "regfeiv##results"}{...}
 {viewerjumpto "References" "regfeiv##references"}{...}
 {viewerjumpto "Author" "regfeiv##author"}{...}
-{viewerjumpto "See also" "regfeiv##seealso"}{...}
+{viewerjumpto "Also see" "regfeiv##seealso"}{...}
 {marker title}{...}
 {title:Title}
 
@@ -771,7 +771,7 @@ Econometrics." {it:Journal of Human Resources} 50(2): 420-445.
 {phang2}Homepage: {browse "https://weiweizheng.eu.org":https://weiweizheng.eu.org}{p_end}
 
 {marker seealso}{...}
-{title:See also}
+{title:Also see}
 
 {pstd}
 {helpb regfe}, {helpb regfelogit}, {helpb regfeppml}, {helpb regfenbreg}, {helpb ivregress}, {helpb ivreghdfe}, {helpb ivreg2}, {helpb ranktest}, {helpb xhdfe}, {helpb regflow}{p_end}
