@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.1.25 18dec2026}{...}
+{* *! version 2.2.0 24dec2026}{...}
 {vieweralsosee "[R] regress" "help regress"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "reghdfe" "help reghdfe"}{...}
@@ -836,7 +836,7 @@ reproduces the run-time table on another computer, see {helpb regfe_examples}.{p
 {synopt:{cmd:e(wb_ci)}}null-imposed wild-bootstrap confidence intervals
                              (lower, upper){p_end}
 {synopt:{cmd:e(wb_ci_level)}}confidence level of {cmd:e(wb_ci)}{p_end}
-{synopt:{cmd:e(regfe_version)}}{cmd:2.1.25}{p_end}
+{synopt:{cmd:e(regfe_version)}}{cmd:2.2.0}{p_end}
 {synopt:{cmd:e(regfe_method)}}{cmd:direct}, {cmd:map,irons-tuck},
                              {cmd:schur,jacobi}, {cmd:schur,direct},
                              {cmd:schur,schwarz}, {cmd:schur,amg},

@@ -2,8 +2,8 @@
 * Ado-file:     regfeppml - Poisson pseudo-maximum likelihood with high-dimensional
 *               fixed effects, backed by the regfe Rust IRLS engine.
 * Author:       Weiwei Zheng
-* Version:      1.0.9
-* Date:         2026-12-18
+* Version:      2.2.0
+* Date:         2026-12-24
 * E-mail:       vivid_zheng@126.com
 * Homepage:     http://weiweizheng.eu.org
 * Copyright:    ETASeminar Since 2026
@@ -357,7 +357,7 @@ program define _regfeppml_post, eclass
     ereturn scalar regfe_converged = regfe_converged
 
     ereturn local cmd "regfeppml"
-    ereturn local regfe_version "1.0.9"
+    ereturn local regfe_version "2.2.0"
     ereturn local depvar "`depvar'"
     ereturn local indepvars "`indepvars'"
     ereturn local model "ppml"

@@ -1,4 +1,4 @@
-*! regfe_p 1.1.2 18dec2026
+*! regfe_p 2.2.0 24dec2026
 *! Prediction adapter for the regfe family (linear index, probabilities, means).
 program define regfe_p
     if c(stata_version) >= 19 version 19

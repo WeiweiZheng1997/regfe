@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.4 18dec2026}{...}
+{* *! version 2.2.0 24dec2026}{...}
 {vieweralsosee "[R] nbreg" "help nbreg"}{...}
 {vieweralsosee "[XT] xtnbreg" "help xtnbreg"}{...}
 {vieweralsosee "regfe" "help regfe"}{...}

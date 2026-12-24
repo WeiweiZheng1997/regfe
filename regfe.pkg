@@ -7,8 +7,8 @@ d No other community-contributed Stata commands are required.
 d
 d Author: Weiwei Zheng, Shanghai Academy of Social Sciences
 d Requires: Stata 16 or newer and a compatible 64-bit platform
-d Distribution-Date: 20261218
-d Version: 2.1.25
+d Distribution-Date: 20261224
+d Version: 2.2.0
 f regfe.ado
 f regfeiv.ado
 f regfelogit.ado

@@ -1,5 +1,5 @@
 ﻿{smcl}
-{* *! version 1.6.2 18dec2026}{...}
+{* *! version 2.2.0 24dec2026}{...}
 {vieweralsosee "[R] ivregress" "help ivregress"}{...}
 {vieweralsosee "ivreghdfe" "help ivreghdfe"}{...}
 {vieweralsosee "ivreg2" "help ivreg2"}{...}
@@ -206,7 +206,7 @@ control-function estimates; their t-statistics test the endogeneity of the
 corresponding regressor. The covariance is the stacked (delta-method)
 sandwich that accounts for the estimated first-stage coefficients.{p_end}
 
-{pstd}Version 1.6.2 implements 2SLS, LIML, two-step GMM and the control
+{pstd}Version 2.2.0 implements 2SLS, LIML, two-step GMM and the control
 function approach. Analytic weights and absorbed slopes are not supported
 yet; {cmd:cf} supports one cluster variable at a time.{p_end}
 

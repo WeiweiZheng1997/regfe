@@ -6,6 +6,8 @@ High-dimensional fixed effects in Stata with a native Rust engine. The package i
 
 ## Installation
 
+The 24 December 2026 update fixes plugin lookup on macOS and Linux. Restart Stata after updating. Run `which regfe_load, all` to check that version 2.2.0 is first on the ado-path.
+
 Use Stata 16 or later. Close any Stata session that has loaded an older plugin before upgrading. Run **one** of the following commands in a fresh session after the distribution files are published.
 
 ### Author website
@@ -74,13 +76,13 @@ If Stata finds a different installation, inspect `which regfe, all` and `adopath
 
 | Command | Version | Purpose |
 |---|---|---|
-| `regfe` | 2.1.25 | OLS and weighted least squares with adaptive absorption |
-| `regfeiv` | 1.6.2 | 2SLS by default, LIML, two-step GMM and control functions |
-| `regfelogit` | 1.0.9 | Binary logit with absorbed effects |
-| `regfeppml` | 1.0.9 | PPML with absorbed effects |
-| `regfenbreg` | 1.0.4 | Unconditional fixed-effects NB2 |
-| `regfe_p` | 1.1.2 | Shared prediction routine called by `predict` |
-| `regfe_load` | 2.0.1 | Native library locator |
+| `regfe` | 2.2.0 | OLS and weighted least squares with adaptive absorption |
+| `regfeiv` | 2.2.0 | 2SLS by default, LIML, two-step GMM and control functions |
+| `regfelogit` | 2.2.0 | Binary logit with absorbed effects |
+| `regfeppml` | 2.2.0 | PPML with absorbed effects |
+| `regfenbreg` | 2.2.0 | Unconditional fixed-effects NB2 |
+| `regfe_p` | 2.2.0 | Shared prediction routine called by `predict` |
+| `regfe_load` | 2.2.0 | Native library locator |
 
 Each estimator can be called directly. `absorb()` specifies group effects and `cluster()` specifies the dependence structure. The following synthetic example uses the same two effects across all five models.
 
