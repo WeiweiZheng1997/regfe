@@ -1,4 +1,4 @@
-*! regfe_load 2.2.0 24dec2026
+*! regfe_load 2.2.1 25dec2026
 *! Locate the regfe native plugin and return its path in r(plugin_path).
 *! The caller defines `program regfe_plugin, plugin using(...)` itself, because
 *! Stata drops programs defined inside a subprogram when it returns.

@@ -1,13 +1,13 @@
 {smcl}
-{* *! version 2.2.0 24dec2026}{...}
+{* *! version 2.2.1 25dec2026}{...}
 {vieweralsosee "[R] poisson" "help poisson"}{...}
 {vieweralsosee "regfe" "help regfe"}{...}
 {vieweralsosee "regfelogit" "help regfelogit"}{...}
 {viewerjumpto "Title" "regfeppml##title"}{...}
 {viewerjumpto "Syntax" "regfeppml##syntax"}{...}
+{viewerjumpto "Options" "regfeppml##options"}{...}
 {viewerjumpto "Description" "regfeppml##description"}{...}
 {viewerjumpto "Nonlinear combinations" "regfeppml##nonlin"}{...}
-{viewerjumpto "Options" "regfeppml##options"}{...}
 {viewerjumpto "Method" "regfeppml##method"}{...}
 {viewerjumpto "Examples" "regfeppml##examples"}{...}
 {viewerjumpto "Stored results" "regfeppml##results"}{...}
@@ -41,8 +41,7 @@
                              predictor){p_end}
 {synopt:{cmd:offset(varname)}}offset variable (added to the linear
                              predictor on the log scale){p_end}
-{synopt:{cmd:residuals(name)}}store the response residuals y - mu in
-                             {it:name}{p_end}
+{synopt:{cmd:residuals(newvar)}}save the response residuals y - mu in a new variable{p_end}
 
 {syntab:Inference and convergence}
 {synopt:{cmd:vce(vcetype)}}{cmd:unadjusted} (default), {cmd:robust}, or
@@ -56,6 +55,19 @@
 {synopt:{opt *}}ignored{p_end}
 {synoptline}
 {p2colreset}{...}
+
+{marker options}{...}
+{title:Options}
+
+{pstd}{opt absorb(absvars)} is required. Absorbed slopes ({cmd:g#c.z}) are not
+supported in PPML.{p_end}
+
+{pstd}{opt exposure(varname)} and {opt offset(varname)} enter the linear
+predictor on the log scale, as in {helpb poisson}.{p_end}
+
+{pstd}{cmd:vce(unadjusted)} is the default; with {cmd:pweight} the default
+is {cmd:vce(robust)}. {cmd:vce(cluster clustervars)} allows one or more
+cluster variables (multiway inclusion-exclusion).{p_end}
 
 {marker description}{...}
 {title:Description}
@@ -102,29 +114,21 @@ procedure for the slope coefficients and is not extended to nonlinear
 combinations here: a wild bootstrap for a nonlinear restriction would need
 restricted estimation under the nonlinear null.{p_end}
 
-{marker options}{...}
-{title:Options}
-
-{pstd}{opt absorb(absvars)} is required. Absorbed slopes ({cmd:g#c.z}) are not
-supported in PPML.{p_end}
-
-{pstd}{opt exposure(varname)} and {opt offset(varname)} enter the linear
-predictor on the log scale, as in {helpb poisson}.{p_end}
-
-{pstd}{cmd:vce(unadjusted)} is the default; with {cmd:pweight} the default
-is {cmd:vce(robust)}. {cmd:vce(cluster clustervars)} allows one or more
-cluster variables (multiway inclusion-exclusion).{p_end}
-
 {marker method}{...}
 {title:Method}
 
 {pstd}The model is log{it:E}[y|x] = x'b + a_g + offset, where a_g are the
 absorbed fixed effects. IRLS forms the working response z = eta + (y-mu)/mu
 and weights w = mu, absorbs the fixed effects with the weighted
-{direct} / {cmd:map,irons-tuck} / Krylov engine of {helpb regfe}, solves the
+{cmd:direct} / {cmd:map,irons-tuck} / Krylov engine of {helpb regfe}, solves the
 residualised weighted least squares for b, and updates the fixed-effect
 contribution alpha = P_FE(z - xb) in the weighted-metric projection
-({help regfeppml##ref_orig6:Nelder and Wedderburn (1972)}).{p_end}
+({help regfeppml##ref_orig6:Nelder and Wedderburn 1972}).{p_end}
+
+{pstd}{help regfeppml##ref_pp:Gourieroux, Monfort, and Trognon (1984)} develop pseudo-likelihood estimation. For existence and three-way panel bias see {help regfeppml##ref_cz:Correia, Guimaraes, and Zylkin (2019)}
+ and {help regfeppml##ref_wz:Weidner and Zylkin (2021)}.{p_end}
+
+{pstd}Use {helpb predict} with {cmd:nooffset} to exclude the known offset or log exposure. Absorbed effects are excluded. The estimator returns error 430 if the iteration limit is reached without convergence.{p_end}
 
 {marker examples}{...}
 {title:Examples}
@@ -174,13 +178,9 @@ contribution alpha = P_FE(z - xb) in the weighted-metric projection
 {synopt:{cmd:e(N_clust)}}number of clusters (with {cmd:cluster()}){p_end}
 {synopt:{cmd:e(predict)}}{helpb regfe_p}{p_end}
 {synopt:{cmd:e(title)}}model title{p_end}
+{synopt:{cmd:e(regfe_version)}}version of {helpb regfeppml}{p_end}
+{synopt:{cmd:e(sample)}}1 if in the estimation sample, 0 otherwise{p_end}
 {p2colreset}{...}
-
-{pstd}{help regfeppml##ref_pp:Gourieroux, Monfort, and Trognon (1984)} develop pseudo-likelihood estimation. For existence and three-way panel bias see {help regfeppml##ref_cz:Correia, Guimaraes, and Zylkin (2019)} and {help regfeppml##ref_wz:Weidner and Zylkin (2021)}.{p_end}
-
-{pstd}Use {helpb predict} with {cmd:nooffset} to exclude the known offset or log exposure. Absorbed effects are excluded. The estimator returns error 430 if the iteration limit is reached without convergence.{p_end}
-
-{pstd}{cmd:e(sample)} marks retained observations. {cmd:residuals()} requires a new variable name.{p_end}
 
 {marker references}{...}
 {title:References}
@@ -193,11 +193,13 @@ Technical Paper TP-2002-06, U.S. Census Bureau.{p_end}
 
 {marker ref_cm}{...}
 {phang}
-Cameron, A. C. and D. L. Miller. 2015. "A practitioner's guide to cluster-robust inference." {it:Journal of Human Resources} 50: 317-372. {browse "https://doi.org/10.3368/jhr.50.2.317":doi:10.3368/jhr.50.2.317}{p_end}
+Cameron, A. C. and D. L. Miller. 2015. "A practitioner's guide to cluster-robust inference." {it:Journal of Human Resources} 50: 317-372.
+{browse "https://doi.org/10.3368/jhr.50.2.317":doi:10.3368/jhr.50.2.317}{p_end}
 
 {marker ref_cz}{...}
 {phang}
-Correia, S., P. Guimaraes and T. Zylkin. 2019. "Verifying the existence of maximum likelihood estimates for generalized linear models." {browse "https://arxiv.org/abs/1903.01633":arXiv:1903.01633}.{p_end}
+Correia, S., P. Guimaraes and T. Zylkin. 2019. "Verifying the existence of maximum likelihood estimates for generalized linear models."
+{browse "https://arxiv.org/abs/1903.01633":arXiv:1903.01633}.{p_end}
 
 {marker ref_orig5}{...}
 {phang}
@@ -232,7 +234,8 @@ Gaure, Simen. 2013. "OLS with Multiple High Dimensional Category Variables."
 
 {marker ref_pp}{...}
 {phang}
-Gourieroux, C., A. Monfort and A. Trognon. 1984. "Pseudo maximum likelihood methods: Applications to Poisson models." {it:Econometrica} 52: 701-720. {browse "https://doi.org/10.2307/1913472":doi:10.2307/1913472}{p_end}
+Gourieroux, C., A. Monfort and A. Trognon. 1984. "Pseudo maximum likelihood methods: Applications to Poisson models." {it:Econometrica} 52: 701-720.
+{browse "https://doi.org/10.2307/1913472":doi:10.2307/1913472}{p_end}
 
 {marker ref_orig1}{...}
 {phang}
@@ -242,27 +245,25 @@ Models with High-Dimensional Fixed Effects." {it:Stata Journal} 10(4): 628-649.
 
 {marker ref_bias}{...}
 {phang}
-Hahn, J. and W. Newey. 2004. "Jackknife and analytical bias reduction for nonlinear panel models." {it:Econometrica} 72: 1295-1319. {browse "https://doi.org/10.1111/j.1468-0262.2004.00533.x":doi:10.1111/j.1468-0262.2004.00533.x}{p_end}
+Hahn, J. and W. Newey. 2004. "Jackknife and analytical bias reduction for nonlinear panel models." {it:Econometrica} 72: 1295-1319.
+{browse "https://doi.org/10.1111/j.1468-0262.2004.00533.x":doi:10.1111/j.1468-0262.2004.00533.x}{p_end}
 
 {marker ref_base13}{...}
 {phang}
 Hestenes, Magnus R., and Eduard Stiefel. 1952. "Methods of Conjugate Gradients
-for Solving Linear Systems." {it:Journal of Research of the National Bureau of
-Standards} 49(6): 409-436.
+for Solving Linear Systems." {it:Journal of Research of the National Bureau of Standards} 49(6): 409-436.
 {browse "https://doi.org/10.6028/jres.049.044":doi:10.6028/jres.049.044}.{p_end}
 
 {marker ref_base12}{...}
 {phang}
 Irons, Bruce M., and Robert C. Tuck. 1969. "A Version of the Aitken Accelerator
-for Computer Iteration." {it:International Journal for Numerical Methods in
-Engineering} 1(3): 275-277.
+for Computer Iteration." {it:International Journal for Numerical Methods in Engineering} 1(3): 275-277.
 {browse "https://doi.org/10.1002/nme.1620010306":doi:10.1002/nme.1620010306}.{p_end}
 
 {marker ref_base9}{...}
 {phang}
 Lovell, Michael C. 1963. "Seasonal Adjustment of Economic Time Series and
-Multiple Regression Analysis." {it:Journal of the American Statistical
-Association} 58(304): 993-1010.
+Multiple Regression Analysis." {it:Journal of the American Statistical Association} 58(304): 993-1010.
 {browse "https://doi.org/10.1080/01621459.1963.10480682":doi:10.1080/01621459.1963.10480682}.{p_end}
 
 {marker ref_orig7}{...}
@@ -291,22 +292,26 @@ Fixed Effects Model." {it:Journal of Econometric Methods} 5(1): 143-152.
 
 {marker ref_stamm}{...}
 {phang}
-Stammann, A. 2018. "Fast and feasible estimation of generalized linear models with high-dimensional k-way fixed effects." {browse "https://arxiv.org/abs/1707.01815v3":arXiv:1707.01815v3}.{p_end}
+Stammann, A. 2018. "Fast and feasible estimation of generalized linear models with high-dimensional k-way fixed effects."
+{browse "https://arxiv.org/abs/1707.01815v3":arXiv:1707.01815v3}.{p_end}
 
 {marker ref_wz}{...}
 {phang}
-Weidner, M. and T. Zylkin. 2021. "Bias and consistency in three-way gravity models." {it:Journal of International Economics} 132: 103513. {browse "https://doi.org/10.1016/j.jinteco.2021.103513":doi:10.1016/j.jinteco.2021.103513}{p_end}
+Weidner, M. and T. Zylkin. 2021. "Bias and consistency in three-way gravity models." {it:Journal of International Economics} 132: 103513.
+{browse "https://doi.org/10.1016/j.jinteco.2021.103513":doi:10.1016/j.jinteco.2021.103513}{p_end}
 
 {marker ref_pw}{...}
 {phang}
-Wooldridge, J. M. 1999. "Distribution-free estimation of some nonlinear panel data models." {it:Journal of Econometrics} 90: 77-97. {browse "https://doi.org/10.1016/S0304-4076(98)00033-5":doi:10.1016/S0304-4076(98)00033-5}{p_end}
+Wooldridge, J. M. 1999. "Distribution-free estimation of some nonlinear panel data models." {it:Journal of Econometrics} 90: 77-97.
+{browse "https://doi.org/10.1016/S0304-4076(98)00033-5":doi:10.1016/S0304-4076(98)00033-5}{p_end}
 
 {marker author}{...}
 {title:Author}
 
 {phang2}{it:{opt Weiwei ZHENG}}{p_end}
 {phang2}{it:Email: vivid_zheng@126.com}{p_end}
-{phang2}Homepage: {browse "https://weiweizheng.eu.org":https://weiweizheng.eu.org}{p_end}
+{phang2}Homepage:
+{browse "https://weiweizheng.eu.org":https://weiweizheng.eu.org}{p_end}
 
 {marker seealso}{...}
 {title:Also see}

@@ -1,8 +1,8 @@
 *===================================================================================*
 * Ado-file:     regfe - Independent high-dimensional fixed-effects estimator
 * Author:       Weiwei Zheng
-* Version:      2.2.0
-* Date:         2026-12-24
+* Version:      2.2.1
+* Date:         2026-12-25
 * E-mail:       vivid_zheng@126.com
 * Homepage:     http://weiweizheng.eu.org
 * Copyright:    ETASeminar Since 2026
@@ -674,7 +674,7 @@ program define _regfe_post, eclass
     ereturn scalar regfe_n_singletons = scalar(regfe_n_singletons)
 
     ereturn local cmd "regfe"
-    ereturn local regfe_version "2.2.0"
+    ereturn local regfe_version "2.2.1"
     ereturn local regfe_method "$regfe_method"
     ereturn local depvar "`depvar'"
     ereturn local indepvars "`indepvars'"

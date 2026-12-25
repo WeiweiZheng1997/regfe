@@ -1,5 +1,5 @@
 ﻿{smcl}
-{* *! version 2.2.0 24dec2026}{...}
+{* *! version 2.2.1 25dec2026}{...}
 {vieweralsosee "[R] ivregress" "help ivregress"}{...}
 {vieweralsosee "ivreghdfe" "help ivreghdfe"}{...}
 {vieweralsosee "ivreg2" "help ivreg2"}{...}
@@ -45,18 +45,18 @@
 {synopt:{cmd:cf}}control-function estimation (adds the
                              first-stage residuals to the second
                              stage; 2SLS only){p_end}
-{synopt:{cmd:ivregress}}use official-{helpb ivregress}-compatible
-                             singleton and VCE scaling conventions
-                             (2SLS only){p_end}
 
 {syntab:Model}
 {synopt:{opt a:bsorb(absvars)}}fixed effects to absorb, e.g.
                              {cmd:absorb(idcode year)}{p_end}
-{synopt:{opt r:esiduals(name)}}store the structural residuals in
-                             {it:name}{p_end}
+{synopt:{cmd:residuals(newvar)}}save the structural residuals in a new variable{p_end}
 {synopt:{cmd:noconstant}}suppress the constant when no fixed
                              effects are absorbed{p_end}
-{synopt:{opt keep:singletons}}retain singleton observations{p_end}
+{synopt:{opt keep:singletons}}retain singleton observations without changing
+                             the default small-sample adjustments{p_end}
+{synopt:{cmd:ivregress}}retain singleton observations and use the VCE scaling
+                             and z tests of official {helpb ivregress} (2SLS only).
+                             {cmd:keepsingletons} is redundant with {cmd:ivregress}.{p_end}
 {synopt:{cmd:noomitted}}accepted for compatibility{p_end}
 
 {syntab:Inference and convergence}
@@ -165,7 +165,7 @@ absorbed-degrees-of-freedom adjustment.{p_end}
 {help regfeiv##ref_orig5:Anderson and Rubin (1949)}, with kappa the smallest
 generalized eigenvalue of (Y' M_X1 Y, Y' M_W Y) for Y = [endog, depvar]) and
 two-step efficient {cmd:gmm} (alias {cmd:gmm2s};
-{help regfeiv##ref_orig8:Hansen (1982)}). For LIML the kappa value is reported as
+{help regfeiv##ref_orig8:Hansen 1982}). For LIML the kappa value is reported as
 {cmd:e(kclass)}; when the equation is overidentified the Hansen J statistic is
 reported as {cmd:e(j)} with {cmd:e(jdf)} degrees of freedom and, as in
 {helpb ivreg2}, is the minimized GMM criterion using the robust or cluster
@@ -195,9 +195,9 @@ cluster scaling, so small-sample numbers differ from {helpb ivregress} by
 these factors while estimates coincide.{p_end}
 
 {pstd}{cmd:cf} estimates the same model by the control-function approach
-({help regfeiv##ref_orig18:Heckman (1978)};
-{help regfeiv##ref_orig19:Rivers and Vuong (1988)};
-{help regfeiv##ref_orig20:Wooldridge (2015)}): the first-stage residuals
+({help regfeiv##ref_orig18:Heckman 1978};
+{help regfeiv##ref_orig19:Rivers and Vuong 1988};
+{help regfeiv##ref_orig20:Wooldridge 2015}): the first-stage residuals
 {it:vhat} are added to the second-stage regression.
 With a linear first stage the coefficients on the exogenous and endogenous
 regressors coincide with 2SLS while the coefficients on the residuals
@@ -206,7 +206,7 @@ control-function estimates; their t-statistics test the endogeneity of the
 corresponding regressor. The covariance is the stacked (delta-method)
 sandwich that accounts for the estimated first-stage coefficients.{p_end}
 
-{pstd}Version 2.2.0 implements 2SLS, LIML, two-step GMM and the control
+{pstd}Version 2.2.1 implements 2SLS, LIML, two-step GMM and the control
 function approach. Analytic weights and absorbed slopes are not supported
 yet; {cmd:cf} supports one cluster variable at a time.{p_end}
 
@@ -281,6 +281,10 @@ A^-1 B A^-T for theta = (pi, gamma, beta, delta), with
 A = -d m/dtheta' and B = sum_i m_i m_i' (or cluster sums); the reported
 covariance is the (gamma, beta, delta) block, scaled by N/(N - k) for
 {cmd:vce(robust)} or G/(G-1) x (N-1)/(N - k) for {cmd:vce(cluster)}.{p_end}
+
+{pstd}For weak identification see {help regfeiv##ref_sw:Staiger and Stock (1997)} and {help regfeiv##ref_asy:Andrews, Stock, and Sun (2019)}. The effective F of {help regfeiv##ref_op:Montiel Olea and Pflueger (2013)} and the conditional likelihood ratio test of {help regfeiv##ref_moreira:Moreira (2003)} are distinct procedures from the reported rank tests.{p_end}
+
+{pstd}Default Skeels-Windmeijer relative-bias thresholds apply to i.i.d. Cragg-Donald statistics with one endogenous regressor and up to two excluded instruments, and follow the analytical result in {help regfeiv##ref_skeels:Skeels and Windmeijer (2016/2018)}. With more than one cluster dimension the single-cluster rank and weak-identification diagnostics are suppressed.{p_end}
 
 {marker examples}{...}
 {title:Examples}
@@ -370,8 +374,10 @@ the 2SLS estimator.{p_end}
 {synopt:{cmd:e(idp)}}underidentification p-value{p_end}
 {synopt:{cmd:e(cdf)}}Cragg-Donald Wald F statistic{p_end}
 {synopt:{cmd:e(widstat)}}Cragg-Donald F under i.i.d. errors or Kleibergen-Paap rk Wald F with robust or one-way clustered inference{p_end}
-{synopt:{cmd:e(first_b)}, {cmd:e(first_se)}}first-stage coefficients and standard errors by equation with {cmd:first} or {cmd:table}{p_end}
-{synopt:{cmd:e(first_F)}, {cmd:e(df_first)}}excluded-instrument F statistics and denominator degrees of freedom{p_end}
+{synopt:{cmd:e(first_b)}}first-stage coefficients by equation with {cmd:first} or {cmd:table}{p_end}
+{synopt:{cmd:e(first_se)}}first-stage standard errors by equation with {cmd:first} or {cmd:table}{p_end}
+{synopt:{cmd:e(first_F)}}F statistics for the excluded instruments{p_end}
+{synopt:{cmd:e(df_first)}}denominator degrees of freedom for the first-stage F tests{p_end}
 {synopt:{cmd:e(sargan)}}Sargan overidentification statistic (i.i.d.){p_end}
 {synopt:{cmd:e(sarganp)}}Sargan p-value{p_end}
 {synopt:{cmd:e(endog_ct)}}number of endogenous regressors{p_end}
@@ -398,20 +404,16 @@ the 2SLS estimator.{p_end}
 {synopt:{cmd:e(cmd)}}{helpb regfeiv}{p_end}
 {synopt:{cmd:e(predict)}}{helpb regfe_p}{p_end}
 {synopt:{cmd:e(regfe_version)}}version of {helpb regfeiv}{p_end}
+{synopt:{cmd:e(sample)}}1 if in the estimation sample, 0 otherwise{p_end}
 {p2colreset}{...}
-
-{pstd}For weak identification see {help regfeiv##ref_sw:Staiger and Stock (1997)} and {help regfeiv##ref_asy:Andrews, Stock, and Sun (2019)}. The effective F of {help regfeiv##ref_op:Montiel Olea and Pflueger (2013)} and the conditional likelihood ratio test of {help regfeiv##ref_moreira:Moreira (2003)} are distinct procedures from the reported rank tests.{p_end}
-
-{pstd}Default Skeels-Windmeijer relative-bias thresholds apply to i.i.d. Cragg-Donald statistics with one endogenous regressor and up to two excluded instruments, and follow the analytical result in {help regfeiv##ref_skeels:Skeels and Windmeijer (2016/2018)}. With more than one cluster dimension the single-cluster rank and weak-identification diagnostics are suppressed.{p_end}
-
-{pstd}{cmd:e(sample)} marks retained observations. {cmd:residuals()} requires a new variable name.{p_end}
 
 {marker references}{...}
 {title:References}
 
 {marker ref_akm}{...}
 {phang}
-Abowd, J. M., F. Kramarz and D. N. Margolis. 1999. "High wage workers and high wage firms." {it:Econometrica} 67: 251-333. {browse "https://doi.org/10.1111/1468-0262.00020":doi:10.1111/1468-0262.00020}{p_end}
+Abowd, J. M., F. Kramarz and D. N. Margolis. 1999. "High wage workers and high wage firms." {it:Econometrica} 67: 251-333.
+{browse "https://doi.org/10.1111/1468-0262.00020":doi:10.1111/1468-0262.00020}{p_end}
 
 {marker ref_base23}{...}
 {phang}
@@ -426,8 +428,7 @@ Ahn, Seung C. 1997. Orthogonality tests in linear models. Oxford Bulletin of Eco
 {marker ref_orig6}{...}
 {phang}
 Anderson, T. W. 1951. "Estimating Linear Restrictions on Regression
-Coefficients for Multivariate Normal Distributions." {it:Annals of Mathematical
-Statistics} 22(3): 327-351.
+Coefficients for Multivariate Normal Distributions." {it:Annals of Mathematical Statistics} 22(3): 327-351.
 {browse "https://doi.org/10.1214/aoms/1177729580":doi:10.1214/aoms/1177729580}.{p_end}
 
 {marker ref_iv46}{...}
@@ -437,13 +438,13 @@ Anderson, T. W. and H. Rubin. 1950. The asymptotic properties of estimates of th
 {marker ref_orig5}{...}
 {phang}
 Anderson, T. W., and Herman Rubin. 1949. "Estimation of the Parameters of a
-Single Equation in a Complete System of Stochastic Equations." {it:Annals of
-Mathematical Statistics} 20(1): 46-63.
+Single Equation in a Complete System of Stochastic Equations." {it:Annals of Mathematical Statistics} 20(1): 46-63.
 {browse "https://doi.org/10.1214/aoms/1177730090":doi:10.1214/aoms/1177730090}.{p_end}
 
 {marker ref_asy}{...}
 {phang}
-Andrews, I., J. H. Stock and L. Sun. 2019. "Weak instruments in instrumental variables regression: Theory and practice." {it:Annual Review of Economics} 11: 727-753. {browse "https://doi.org/10.1146/annurev-economics-080218-025643":doi:10.1146/annurev-economics-080218-025643}{p_end}
+Andrews, I., J. H. Stock and L. Sun. 2019. "Weak instruments in instrumental variables regression: Theory and practice." {it:Annual Review of Economics} 11: 727-753.
+{browse "https://doi.org/10.1146/annurev-economics-080218-025643":doi:10.1146/annurev-economics-080218-025643}{p_end}
 
 {marker ref_iv47}{...}
 {phang}
@@ -451,7 +452,8 @@ Angrist, J.D. and Pischke, J.-S. 2009. Mostly Harmless Econometrics: An Empirici
 
 {marker ref_arellano}{...}
 {phang}
-Arellano, M. 1987. "Computing robust standard errors for within-groups estimators." {it:Oxford Bulletin of Economics and Statistics} 49: 431-434. {browse "https://doi.org/10.1111/j.1468-0084.1987.mp49004006.x":doi:10.1111/j.1468-0084.1987.mp49004006.x}{p_end}
+Arellano, M. 1987. "Computing robust standard errors for within-groups estimators." {it:Oxford Bulletin of Economics and Statistics} 49: 431-434.
+{browse "https://doi.org/10.1111/j.1468-0084.1987.mp49004006.x":doi:10.1111/j.1468-0084.1987.mp49004006.x}{p_end}
 
 {marker ref_orig14}{...}
 {phang}
@@ -463,8 +465,7 @@ Baum, Christopher F., Mark E. Schaffer, and Steven Stillman. 2003.
 {marker ref_orig15}{...}
 {phang}
 Baum, Christopher F., Mark E. Schaffer, and Steven Stillman. 2007. "Enhanced
-Routines for Instrumental Variables/Generalized Method of Moments Estimation and Testing." {it:Stata
-Journal} 7(4): 465-506.
+Routines for Instrumental Variables/Generalized Method of Moments Estimation and Testing." {it:Stata Journal} 7(4): 465-506.
 {browse "https://ideas.repec.org/a/tsj/stataj/v7y2007i4p465-506.html":https://ideas.repec.org/a/tsj/stataj/v7y2007i4p465-506.html}.{p_end}
 
 {marker ref_orig16}{...}
@@ -477,7 +478,8 @@ Boston College Department of Economics.
 
 {marker ref_bh}{...}
 {phang}
-Bound, J., D. A. Jaeger and R. M. Baker. 1995. "Problems with instrumental variables estimation when the correlation between the instruments and the endogenous explanatory variable is weak." {it:Journal of the American Statistical Association} 90: 443-450. {browse "https://doi.org/10.1080/01621459.1995.10476536":doi:10.1080/01621459.1995.10476536}{p_end}
+Bound, J., D. A. Jaeger and R. M. Baker. 1995. "Problems with instrumental variables estimation when the correlation between the instruments and the endogenous explanatory variable is weak." {it:Journal of the American Statistical Association} 90: 443-450.
+{browse "https://doi.org/10.1080/01621459.1995.10476536":doi:10.1080/01621459.1995.10476536}{p_end}
 
 {marker ref_iv48}{...}
 {phang}
@@ -485,13 +487,13 @@ Breusch, T., Qian, H., Schmidt, P. and Wyhowski, D. 1999.  Redundancy of moment 
 
 {marker ref_cm}{...}
 {phang}
-Cameron, A. C. and D. L. Miller. 2015. "A practitioner's guide to cluster-robust inference." {it:Journal of Human Resources} 50: 317-372. {browse "https://doi.org/10.3368/jhr.50.2.317":doi:10.3368/jhr.50.2.317}{p_end}
+Cameron, A. C. and D. L. Miller. 2015. "A practitioner's guide to cluster-robust inference." {it:Journal of Human Resources} 50: 317-372.
+{browse "https://doi.org/10.3368/jhr.50.2.317":doi:10.3368/jhr.50.2.317}{p_end}
 
 {marker ref_base27}{...}
 {phang}
 Cameron, A. Colin, Jonah B. Gelbach, and Douglas L. Miller. 2011. "Robust
-Inference with Multiway Clustering." {it:Journal of Business & Economic
-Statistics} 29(2): 238-249.
+Inference with Multiway Clustering." {it:Journal of Business & Economic Statistics} 29(2): 238-249.
 {browse "https://doi.org/10.1198/jbes.2010.07136":doi:10.1198/jbes.2010.07136}.{p_end}
 
 {marker ref_iv49}{...}
@@ -512,7 +514,8 @@ Efficient and Feasible Estimator." Working paper.
 
 {marker ref_ivre}{...}
 {phang}
-Correia, Sergio. 2018. {helpb ivreghdfe}. Statistical Software Components S458530, Boston College. {browse "https://ideas.repec.org/c/boc/bocode/s458530.html":RePEc}.{p_end}
+Correia, Sergio. 2018. {helpb ivreghdfe}. Statistical Software Components S458530, Boston College.
+{browse "https://ideas.repec.org/c/boc/bocode/s458530.html":RePEc}.{p_end}
 
 {marker ref_orig9}{...}
 {phang}
@@ -532,8 +535,7 @@ Davidson, R. and MacKinnon, J. 1993. Estimation and Inference in Econometrics. N
 {marker ref_base30}{...}
 {phang}
 Driscoll, John C., and Aart C. Kraay. 1998. "Consistent Covariance Matrix
-Estimation with Spatially Dependent Panel Data." {it:Review of Economics and
-Statistics} 80(4): 549-560.
+Estimation with Spatially Dependent Panel Data." {it:Review of Economics and Statistics} 80(4): 549-560.
 {browse "https://doi.org/10.1162/003465398557825":doi:10.1162/003465398557825}.{p_end}
 
 {marker ref_iv52}{...}
@@ -586,7 +588,8 @@ Moments Estimators." {it:Econometrica} 50(4): 1029-1054.
 
 {marker ref_dwh}{...}
 {phang}
-Hausman, J. A. 1978. "Specification tests in econometrics." {it:Econometrica} 46: 1251-1271. {browse "https://doi.org/10.2307/1913827":doi:10.2307/1913827}{p_end}
+Hausman, J. A. 1978. "Specification tests in econometrics." {it:Econometrica} 46: 1251-1271.
+{browse "https://doi.org/10.2307/1913827":doi:10.2307/1913827}{p_end}
 
 {marker ref_iv56}{...}
 {phang}
@@ -601,8 +604,7 @@ System." {it:Econometrica} 46(4): 931-959.
 {marker ref_base26}{...}
 {phang}
 Hestenes, Magnus R., and Eduard Stiefel. 1952. "Methods of Conjugate Gradients
-for Solving Linear Systems." {it:Journal of Research of the National Bureau of
-Standards} 49(6): 409-436.
+for Solving Linear Systems." {it:Journal of Research of the National Bureau of Standards} 49(6): 409-436.
 {browse "https://doi.org/10.6028/jres.049.044":doi:10.6028/jres.049.044}.{p_end}
 
 {marker ref_iv58}{...}
@@ -612,13 +614,13 @@ Hoechle, D.  2007.  Robust Standard Errors for Panel Regressions with Cross-sect
 {marker ref_base25}{...}
 {phang}
 Irons, Bruce M., and Robert C. Tuck. 1969. "A Version of the Aitken Accelerator
-for Computer Iteration." {it:International Journal for Numerical Methods in
-Engineering} 1(3): 275-277.
+for Computer Iteration." {it:International Journal for Numerical Methods in Engineering} 1(3): 275-277.
 {browse "https://doi.org/10.1002/nme.1620010306":doi:10.1002/nme.1620010306}.{p_end}
 
 {marker ref_jw}{...}
 {phang}
-Jochmans, K. and M. Weidner. 2019. "Fixed-effect regressions on network data." {it:Econometrica} 87: 1543-1560. {browse "https://doi.org/10.3982/ECTA14605":doi:10.3982/ECTA14605}{p_end}
+Jochmans, K. and M. Weidner. 2019. "Fixed-effect regressions on network data." {it:Econometrica} 87: 1543-1560.
+{browse "https://doi.org/10.3982/ECTA14605":doi:10.3982/ECTA14605}{p_end}
 
 {marker ref_iv59}{...}
 {phang}
@@ -645,13 +647,13 @@ the Singular Value Decomposition." {it:Journal of Econometrics} 133(1): 97-126.
 {marker ref_base22}{...}
 {phang}
 Lovell, Michael C. 1963. "Seasonal Adjustment of Economic Time Series and
-Multiple Regression Analysis." {it:Journal of the American Statistical
-Association} 58(304): 993-1010.
+Multiple Regression Analysis." {it:Journal of the American Statistical Association} 58(304): 993-1010.
 {browse "https://doi.org/10.1080/01621459.1963.10480682":doi:10.1080/01621459.1963.10480682}.{p_end}
 
 {marker ref_mnw}{...}
 {phang}
-MacKinnon, J. G., M. Ø. Nielsen and M. D. Webb. 2023. "Cluster-robust inference: A guide to empirical practice." {it:Journal of Econometrics} 232: 272-299. {browse "https://doi.org/10.1016/j.jeconom.2022.04.001":doi:10.1016/j.jeconom.2022.04.001}{p_end}
+MacKinnon, J. G., M. Ø. Nielsen and M. D. Webb. 2023. "Cluster-robust inference: A guide to empirical practice." {it:Journal of Econometrics} 232: 272-299.
+{browse "https://doi.org/10.1016/j.jeconom.2022.04.001":doi:10.1016/j.jeconom.2022.04.001}{p_end}
 
 {marker ref_iv61}{...}
 {phang}
@@ -659,7 +661,8 @@ Mikusheva, A. and Poi, B.P.  2006.  Tests and Confidence Sets with Correct Size 
 
 {marker ref_op}{...}
 {phang}
-Montiel Olea, J. L. and C. Pflueger. 2013. "A robust test for weak instruments." {it:Journal of Business & Economic Statistics} 31: 358-369. {browse "https://doi.org/10.1080/00401706.2013.806694":doi:10.1080/00401706.2013.806694}{p_end}
+Montiel Olea, J. L. and C. Pflueger. 2013. "A robust test for weak instruments." {it:Journal of Business & Economic Statistics} 31: 358-369.
+{browse "https://doi.org/10.1080/00401706.2013.806694":doi:10.1080/00401706.2013.806694}{p_end}
 
 {marker ref_iv62}{...}
 {phang}
@@ -667,7 +670,8 @@ Moreira, M.J. and Poi, B.P.  2003.  Implementing Tests with the Correct Size in 
 
 {marker ref_moreira}{...}
 {phang}
-Moreira, M. J. 2003. "A conditional likelihood ratio test for structural models." {it:Econometrica} 71: 1027-1048. {browse "https://doi.org/10.1111/1468-0262.00438":doi:10.1111/1468-0262.00438}{p_end}
+Moreira, M. J. 2003. "A conditional likelihood ratio test for structural models." {it:Econometrica} 71: 1027-1048.
+{browse "https://doi.org/10.1111/1468-0262.00438":doi:10.1111/1468-0262.00438}{p_end}
 
 {marker ref_base28}{...}
 {phang}
@@ -698,8 +702,7 @@ Exogeneity Tests for Simultaneous Probit Models." {it:Journal of Econometrics}
 {marker ref_orig17}{...}
 {phang}
 Sanderson, Eleanor, and Frank Windmeijer. 2016. "A Weak Instrument F-Test in
-Linear IV Models with Multiple Endogenous Variables." {it:Journal of
-Econometrics} 190(2): 212-221.
+Linear IV Models with Multiple Endogenous Variables." {it:Journal of Econometrics} 190(2): 212-221.
 {browse "https://www.sciencedirect.com/science/article/pii/S0304407615001736":https://www.sciencedirect.com/science/article/pii/S0304407615001736}.{p_end}
 
 {marker ref_orig7}{...}
@@ -720,7 +723,8 @@ Fixed Effects Model." {it:Journal of Econometric Methods} 5(1): 143-152.
 
 {marker ref_sw}{...}
 {phang}
-Staiger, D. and J. H. Stock. 1997. "Instrumental variables regression with weak instruments." {it:Econometrica} 65: 557-586. {browse "https://doi.org/10.2307/2171753":doi:10.2307/2171753}{p_end}
+Staiger, D. and J. H. Stock. 1997. "Instrumental variables regression with weak instruments." {it:Econometrica} 65: 557-586.
+{browse "https://doi.org/10.2307/2171753":doi:10.2307/2171753}{p_end}
 
 {marker ref_orig10}{...}
 {phang}
@@ -731,8 +735,7 @@ Stock, James H., and Jonathan H. Wright. 2000. "GMM with Weak Identification."
 {marker ref_orig11}{...}
 {phang}
 Stock, James H., and Motohiro Yogo. 2005. "Testing for Weak Instruments in
-Linear IV Regression." In {it:Identification and Inference for Econometric
-Models: Essays in Honor of Thomas Rothenberg}, edited by Donald W. K. Andrews
+Linear IV Regression." In {it:Identification and Inference for Econometric Models: Essays in Honor of Thomas Rothenberg}, edited by Donald W. K. Andrews
 and James H. Stock, 80-108. Cambridge: Cambridge University Press.
 Working paper:
 {browse "https://www.nber.org/papers/T0284":https://www.nber.org/papers/T0284}.{p_end}
@@ -751,7 +754,8 @@ Thompson, S.B.  2011.  Simple Formulas for Standard Errors that Cluster by Both 
 
 {marker ref_white}{...}
 {phang}
-White, H. 1980. "A heteroskedasticity-consistent covariance matrix estimator and a direct test for heteroskedasticity." {it:Econometrica} 48: 817-838. {browse "https://doi.org/10.2307/1912934":doi:10.2307/1912934}{p_end}
+White, H. 1980. "A heteroskedasticity-consistent covariance matrix estimator and a direct test for heteroskedasticity." {it:Econometrica} 48: 817-838.
+{browse "https://doi.org/10.2307/1912934":doi:10.2307/1912934}{p_end}
 
 {marker ref_iv65}{...}
 {phang}
@@ -768,7 +772,8 @@ Econometrics." {it:Journal of Human Resources} 50(2): 420-445.
 
 {phang2}{it:{opt Weiwei ZHENG}}{p_end}
 {phang2}{it:Email: vivid_zheng@126.com}{p_end}
-{phang2}Homepage: {browse "https://weiweizheng.eu.org":https://weiweizheng.eu.org}{p_end}
+{phang2}Homepage:
+{browse "https://weiweizheng.eu.org":https://weiweizheng.eu.org}{p_end}
 
 {marker seealso}{...}
 {title:Also see}

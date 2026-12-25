@@ -2,8 +2,8 @@
 * Ado-file:     regfenbreg - Negative binomial (NB2) regression with
 *               high-dimensional fixed effects, backed by the regfe Rust engine.
 * Author:       Weiwei Zheng
-* Version:      2.2.0
-* Date:         2026-12-24
+* Version:      2.2.1
+* Date:         2026-12-25
 * E-mail:       vivid_zheng@126.com
 * Homepage:     http://weiweizheng.eu.org
 * Copyright:    ETASeminar Since 2026
@@ -349,7 +349,7 @@ program define _regfenbreg_post, eclass
     ereturn scalar regfe_converged = regfe_converged
 
     ereturn local cmd "regfenbreg"
-    ereturn local regfe_version "2.2.0"
+    ereturn local regfe_version "2.2.1"
     ereturn local depvar "`depvar'"
     ereturn local indepvars "`indepvars'"
     ereturn local model "nbreg"

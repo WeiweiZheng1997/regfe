@@ -1,13 +1,13 @@
 {smcl}
-{* *! version 2.2.0 24dec2026}{...}
+{* *! version 2.2.1 25dec2026}{...}
 {vieweralsosee "[R] logit" "help logit"}{...}
 {vieweralsosee "regfe" "help regfe"}{...}
 {vieweralsosee "regfeppml" "help regfeppml"}{...}
 {viewerjumpto "Title" "regfelogit##title"}{...}
 {viewerjumpto "Syntax" "regfelogit##syntax"}{...}
+{viewerjumpto "Options" "regfelogit##options"}{...}
 {viewerjumpto "Description" "regfelogit##description"}{...}
 {viewerjumpto "Nonlinear combinations" "regfelogit##nonlin"}{...}
-{viewerjumpto "Options" "regfelogit##options"}{...}
 {viewerjumpto "Method" "regfelogit##method"}{...}
 {viewerjumpto "Examples" "regfelogit##examples"}{...}
 {viewerjumpto "Stored results" "regfelogit##results"}{...}
@@ -38,8 +38,7 @@
                              {cmd:absorb(firm#year)}{p_end}
 {synopt:{cmd:offset(varname)}}offset variable (added to the linear
                              predictor){p_end}
-{synopt:{cmd:residuals(name)}}store the response residuals y - mu in
-                             {it:name}{p_end}
+{synopt:{cmd:residuals(newvar)}}save the response residuals y - mu in a new variable{p_end}
 
 {syntab:Inference and convergence}
 {synopt:{cmd:vce(vcetype)}}{cmd:unadjusted} (default), {cmd:robust}, or
@@ -54,6 +53,19 @@
 {synoptline}
 {p2colreset}{...}
 
+{marker options}{...}
+{title:Options}
+
+{pstd}{opt absorb(absvars)} is required. Absorbed slopes ({cmd:g#c.z}) are not
+supported in logit.{p_end}
+
+{pstd}{opt offset(varname)} adds {it:varname} to the linear predictor without
+estimating a coefficient for it.{p_end}
+
+{pstd}{cmd:vce(unadjusted)} is the default; with {cmd:pweight} the default
+is {cmd:vce(robust)}. {cmd:vce(cluster clustervars)} allows one or more
+cluster variables (multiway inclusion-inclusion).{p_end}
+
 {marker description}{...}
 {title:Description}
 
@@ -63,8 +75,8 @@ high-dimensional fixed effects by iteratively reweighted least squares
 (IRLS), absorbing the fixed effects with the same independent Rust-native
 engine used by {helpb regfe}. The IRLS formulation follows the generalized
 linear model literature
-({help regfelogit##ref_orig4:Nelder and Wedderburn (1972)};
-{help regfelogit##ref_orig5:McCullagh and Nelder (1989)}).{p_end}
+({help regfelogit##ref_orig4:Nelder and Wedderburn 1972};
+{help regfelogit##ref_orig5:McCullagh and Nelder 1989}).{p_end}
 
 {pstd}The response must be 0/1. When fixed effects are absorbed the constant
 is collinear with them and is not reported; with no absorbed fixed effects
@@ -78,22 +90,24 @@ fixed-effect dummies.{p_end}
 {pstd}{bf:About the incidental-parameters problem.} The logit fixed-effects
 estimator is consistent for a single (group) fixed effect when the number of
 observations per group grows, or via the conditional likelihood that
-{helpb clogit}/{helpb xtlogit}, fe use
-({help regfelogit##ref_orig6:Cox (1958)};
-{help regfelogit##ref_orig7:Chamberlain (1980)}). With multiple or interacted fixed effects
+{helpb clogit} /
+{helpb xtlogit}, fe use
+({help regfelogit##ref_orig6:Cox 1958};
+{help regfelogit##ref_orig7:Chamberlain 1980}). With multiple or interacted fixed effects
 no conditional likelihood exists; {helpb regfelogit} reports the unconditional
 (fixed-effects) MLE and, with many units and short panels, may be subject to
 the incidental-parameters
-bias ({help regfelogit##ref_orig8:Neyman and Scott (1948)};
-{help regfelogit##ref_orig9:Fernandez-Val and Weidner (2016)}).{p_end}
+bias ({help regfelogit##ref_orig8:Neyman and Scott 1948};
+{help regfelogit##ref_orig9:Fernandez-Val and Weidner 2016}).{p_end}
 
 {pstd}{bf:Probit.} No {it:regfeprobit} command is provided: unlike the logit
 there is no sufficient statistic for a fixed-effect probit model, so the
 unconditional MLE is inconsistent
-({help regfelogit##ref_orig8:Neyman and Scott (1948)};
-{help regfelogit##ref_orig9:Fernandez-Val and Weidner (2016)}) with no simple
+({help regfelogit##ref_orig8:Neyman and Scott 1948};
+{help regfelogit##ref_orig9:Fernandez-Val and Weidner 2016}) with no simple
 remedy. Use bias-corrected
-{helpb logitfe}/{helpb probitfe} if a probit fixed-effects model is required.{p_end}
+{helpb logitfe} /
+{helpb probitfe} if a probit fixed-effects model is required.{p_end}
 
 {marker nonlin}{...}
 {title:Nonlinear combinations}
@@ -118,29 +132,21 @@ procedure for the slope coefficients and is not extended to nonlinear
 combinations here: a wild bootstrap for a nonlinear restriction would need
 restricted estimation under the nonlinear null.{p_end}
 
-{marker options}{...}
-{title:Options}
-
-{pstd}{opt absorb(absvars)} is required. Absorbed slopes ({cmd:g#c.z}) are not
-supported in logit.{p_end}
-
-{pstd}{opt offset(varname)} adds {it:varname} to the linear predictor without
-estimating a coefficient for it.{p_end}
-
-{pstd}{cmd:vce(unadjusted)} is the default; with {cmd:pweight} the default
-is {cmd:vce(robust)}. {cmd:vce(cluster clustervars)} allows one or more
-cluster variables (multiway inclusion-inclusion).{p_end}
-
 {marker method}{...}
 {title:Method}
 
 {pstd}The linear predictor is eta = x'b + a_g + offset, with
 mu = 1/(1+exp(-eta)). IRLS
-({help regfelogit##ref_orig4:Nelder and Wedderburn (1972)}) uses weights w = mu(1-mu) and working response
+({help regfelogit##ref_orig4:Nelder and Wedderburn 1972}) uses weights w = mu(1-mu) and working response
 z = eta + (y-mu)/w. Each iteration absorbs the fixed effects from z and x
-with the weighted {direct} / {cmd:map,irons-tuck} / Krylov engine of
+with the weighted {cmd:direct} / {cmd:map,irons-tuck} / Krylov engine of
 {helpb regfe}, solves the residualised weighted least squares for b, and
 updates the fixed-effect contribution alpha = P_FE(z - xb).{p_end}
+
+{pstd}{help regfelogit##ref_sep:Albert and Anderson (1984)} discuss separation. {help regfelogit##ref_bias:Hahn and Newey (2004)} study bias reduction for nonlinear panels. 
+Fitting the unconditional likelihood does not apply a bias correction.{p_end}
+
+{pstd}Use {helpb predict} with {cmd:nooffset} to exclude the known offset. Absorbed effects are excluded. The estimator returns error 430 if the iteration limit is reached without convergence.{p_end}
 
 {marker examples}{...}
 {title:Examples}
@@ -181,13 +187,9 @@ updates the fixed-effect contribution alpha = P_FE(z - xb).{p_end}
 {synopt:{cmd:e(cmd)}}{helpb regfelogit}{p_end}
 {synopt:{cmd:e(N_clust)}}number of clusters (with {cmd:cluster()}){p_end}
 {synopt:{cmd:e(predict)}}{helpb regfe_p}{p_end}
+{synopt:{cmd:e(regfe_version)}}version of {helpb regfelogit}{p_end}
+{synopt:{cmd:e(sample)}}1 if in the estimation sample, 0 otherwise{p_end}
 {p2colreset}{...}
-
-{pstd}{help regfelogit##ref_sep:Albert and Anderson (1984)} discuss separation. {help regfelogit##ref_bias:Hahn and Newey (2004)} study bias reduction for nonlinear panels. Fitting the unconditional likelihood does not apply a bias correction.{p_end}
-
-{pstd}Use {helpb predict} with {cmd:nooffset} to exclude the known offset. Absorbed effects are excluded. The estimator returns error 430 if the iteration limit is reached without convergence.{p_end}
-
-{pstd}{cmd:e(sample)} marks retained observations. {cmd:residuals()} requires a new variable name.{p_end}
 
 {marker references}{...}
 {title:References}
@@ -200,11 +202,13 @@ Technical Paper TP-2002-06, U.S. Census Bureau.{p_end}
 
 {marker ref_sep}{...}
 {phang}
-Albert, A. and J. A. Anderson. 1984. "On the existence of maximum likelihood estimates in logistic regression models." {it:Biometrika} 71: 1-10. {browse "https://doi.org/10.1093/biomet/71.1.1":doi:10.1093/biomet/71.1.1}{p_end}
+Albert, A. and J. A. Anderson. 1984. "On the existence of maximum likelihood estimates in logistic regression models." {it:Biometrika} 71: 1-10.
+{browse "https://doi.org/10.1093/biomet/71.1.1":doi:10.1093/biomet/71.1.1}{p_end}
 
 {marker ref_cm}{...}
 {phang}
-Cameron, A. C. and D. L. Miller. 2015. "A practitioner's guide to cluster-robust inference." {it:Journal of Human Resources} 50: 317-372. {browse "https://doi.org/10.3368/jhr.50.2.317":doi:10.3368/jhr.50.2.317}{p_end}
+Cameron, A. C. and D. L. Miller. 2015. "A practitioner's guide to cluster-robust inference." {it:Journal of Human Resources} 50: 317-372.
+{browse "https://doi.org/10.3368/jhr.50.2.317":doi:10.3368/jhr.50.2.317}{p_end}
 
 {marker ref_orig7}{...}
 {phang}
@@ -257,27 +261,25 @@ Models with High-Dimensional Fixed Effects." {it:Stata Journal} 10(4): 628-649.
 
 {marker ref_bias}{...}
 {phang}
-Hahn, J. and W. Newey. 2004. "Jackknife and analytical bias reduction for nonlinear panel models." {it:Econometrica} 72: 1295-1319. {browse "https://doi.org/10.1111/j.1468-0262.2004.00533.x":doi:10.1111/j.1468-0262.2004.00533.x}{p_end}
+Hahn, J. and W. Newey. 2004. "Jackknife and analytical bias reduction for nonlinear panel models." {it:Econometrica} 72: 1295-1319.
+{browse "https://doi.org/10.1111/j.1468-0262.2004.00533.x":doi:10.1111/j.1468-0262.2004.00533.x}{p_end}
 
 {marker ref_base15}{...}
 {phang}
 Hestenes, Magnus R., and Eduard Stiefel. 1952. "Methods of Conjugate Gradients
-for Solving Linear Systems." {it:Journal of Research of the National Bureau of
-Standards} 49(6): 409-436.
+for Solving Linear Systems." {it:Journal of Research of the National Bureau of Standards} 49(6): 409-436.
 {browse "https://doi.org/10.6028/jres.049.044":doi:10.6028/jres.049.044}.{p_end}
 
 {marker ref_base14}{...}
 {phang}
 Irons, Bruce M., and Robert C. Tuck. 1969. "A Version of the Aitken Accelerator
-for Computer Iteration." {it:International Journal for Numerical Methods in
-Engineering} 1(3): 275-277.
+for Computer Iteration." {it:International Journal for Numerical Methods in Engineering} 1(3): 275-277.
 {browse "https://doi.org/10.1002/nme.1620010306":doi:10.1002/nme.1620010306}.{p_end}
 
 {marker ref_base11}{...}
 {phang}
 Lovell, Michael C. 1963. "Seasonal Adjustment of Economic Time Series and
-Multiple Regression Analysis." {it:Journal of the American Statistical
-Association} 58(304): 993-1010.
+Multiple Regression Analysis." {it:Journal of the American Statistical Association} 58(304): 993-1010.
 {browse "https://doi.org/10.1080/01621459.1963.10480682":doi:10.1080/01621459.1963.10480682}.{p_end}
 
 {marker ref_orig5}{...}
@@ -306,14 +308,16 @@ Fixed Effects Model." {it:Journal of Econometric Methods} 5(1): 143-152.
 
 {marker ref_stamm}{...}
 {phang}
-Stammann, A. 2018. "Fast and feasible estimation of generalized linear models with high-dimensional k-way fixed effects." {browse "https://arxiv.org/abs/1707.01815v3":arXiv:1707.01815v3}.{p_end}
+Stammann, A. 2018. "Fast and feasible estimation of generalized linear models with high-dimensional k-way fixed effects."
+{browse "https://arxiv.org/abs/1707.01815v3":arXiv:1707.01815v3}.{p_end}
 
 {marker author}{...}
 {title:Author}
 
 {phang2}{it:{opt Weiwei ZHENG}}{p_end}
 {phang2}{it:Email: vivid_zheng@126.com}{p_end}
-{phang2}Homepage: {browse "https://weiweizheng.eu.org":https://weiweizheng.eu.org}{p_end}
+{phang2}Homepage:
+{browse "https://weiweizheng.eu.org":https://weiweizheng.eu.org}{p_end}
 
 {marker seealso}{...}
 {title:Also see}

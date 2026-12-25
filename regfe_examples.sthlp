@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.2.0 24dec2026}{...}
+{* *! version 2.2.1 25dec2026}{...}
 {vieweralsosee "regfe" "help regfe"}{...}
 {vieweralsosee "areg" "help areg"}{...}
 {vieweralsosee "xtreg" "help xtreg"}{...}
@@ -152,20 +152,20 @@ generate double x2 = rnormal()
 generate double x3 = rnormal()
 generate double x4 = rnormal()
 generate double y = 0.5*x1 - 0.3*x2 + 0.2*x3 + 0.1*x4 + rnormal()
-generate long ind = ceil(runiform()*5000)
+generate long ind_code = ceil(runiform()*5000)
 xtset firm
 
-_regfe_time "areg y x1 x2 x3 x4, absorb(worker firm ind) cluster(firm)"
+_regfe_time "areg y x1 x2 x3 x4, absorb(worker firm ind_code) cluster(firm)"
 matrix T[3,1] = r(seconds)
-_regfe_time "xtreg y x1 x2 x3 x4, fe absorb(worker ind) vce(cluster firm)"
+_regfe_time "xtreg y x1 x2 x3 x4, fe absorb(worker ind_code) vce(cluster firm)"
 matrix T[3,2] = r(seconds)
-_regfe_time "reghdfe y x1 x2 x3 x4, absorb(worker firm ind) cluster(firm)"
+_regfe_time "reghdfe y x1 x2 x3 x4, absorb(worker firm ind_code) cluster(firm)"
 matrix T[3,3] = r(seconds)
-_regfe_time "xhdfe y x1 x2 x3 x4, absorb(worker firm ind) cluster(firm)"
+_regfe_time "xhdfe y x1 x2 x3 x4, absorb(worker firm ind_code) cluster(firm)"
 matrix T[3,4] = r(seconds)
-_regfe_time "fereg y x1 x2 x3 x4, absorb(worker firm ind) vce(cluster firm)"
+_regfe_time "fereg y x1 x2 x3 x4, absorb(worker firm ind_code) vce(cluster firm)"
 matrix T[3,5] = r(seconds)
-_regfe_time "regfe y x1 x2 x3 x4, absorb(worker firm ind) cluster(firm)"
+_regfe_time "regfe y x1 x2 x3 x4, absorb(worker firm ind_code) cluster(firm)"
 matrix T[3,6] = r(seconds)
 {smcl}
 
@@ -186,22 +186,22 @@ generate double x2 = rnormal()
 generate double x3 = rnormal()
 generate double x4 = rnormal()
 generate double y = 0.5*x1 - 0.3*x2 + 0.2*x3 + 0.1*x4 + rnormal()
-generate long ind = ceil(runiform()*5000)
-generate long occ = ceil(runiform()*2000)
-generate int yr = mod(_n, 10) + 1
+generate long ind_code = ceil(runiform()*5000)
+generate long occ_code = ceil(runiform()*2000)
+generate int year = mod(_n, 10) + 1
 xtset firm
 
-_regfe_time "areg y x1 x2 x3 x4, absorb(worker firm ind occ yr) cluster(firm)"
+_regfe_time "areg y x1 x2 x3 x4, absorb(worker firm ind_code occ_code year) cluster(firm)"
 matrix T[4,1] = r(seconds)
-_regfe_time "xtreg y x1 x2 x3 x4, fe absorb(worker ind occ yr) vce(cluster firm)"
+_regfe_time "xtreg y x1 x2 x3 x4, fe absorb(worker ind_code occ_code year) vce(cluster firm)"
 matrix T[4,2] = r(seconds)
-_regfe_time "reghdfe y x1 x2 x3 x4, absorb(worker firm ind occ yr) cluster(firm)"
+_regfe_time "reghdfe y x1 x2 x3 x4, absorb(worker firm ind_code occ_code year) cluster(firm)"
 matrix T[4,3] = r(seconds)
-_regfe_time "xhdfe y x1 x2 x3 x4, absorb(worker firm ind occ yr) cluster(firm)"
+_regfe_time "xhdfe y x1 x2 x3 x4, absorb(worker firm ind_code occ_code year) cluster(firm)"
 matrix T[4,4] = r(seconds)
-_regfe_time "fereg y x1 x2 x3 x4, absorb(worker firm ind occ yr) vce(cluster firm)"
+_regfe_time "fereg y x1 x2 x3 x4, absorb(worker firm ind_code occ_code year) vce(cluster firm)"
 matrix T[4,5] = r(seconds)
-_regfe_time "regfe y x1 x2 x3 x4, absorb(worker firm ind occ yr) cluster(firm)"
+_regfe_time "regfe y x1 x2 x3 x4, absorb(worker firm ind_code occ_code year) cluster(firm)"
 matrix T[4,6] = r(seconds)
 {smcl}
 
@@ -229,7 +229,8 @@ obtain a comparable table for that configuration.{p_end}
 
 {marker ref_akm}{...}
 {phang}
-Abowd, J. M., F. Kramarz and D. N. Margolis. 1999. "High wage workers and high wage firms." {it:Econometrica} 67: 251-333. {browse "https://doi.org/10.1111/1468-0262.00020":doi:10.1111/1468-0262.00020}{p_end}
+Abowd, J. M., F. Kramarz and D. N. Margolis. 1999. "High wage workers and high wage firms." {it:Econometrica} 67: 251-333.
+{browse "https://doi.org/10.1111/1468-0262.00020":doi:10.1111/1468-0262.00020}{p_end}
 
 {marker ref_base8}{...}
 {phang}
@@ -240,8 +241,7 @@ Technical Paper TP-2002-06, U.S. Census Bureau.{p_end}
 {marker ref_base12}{...}
 {phang}
 Cameron, A. Colin, Jonah B. Gelbach, and Douglas L. Miller. 2011. "Robust
-Inference with Multiway Clustering." {it:Journal of Business & Economic
-Statistics} 29(2): 238-249.
+Inference with Multiway Clustering." {it:Journal of Business & Economic Statistics} 29(2): 238-249.
 {browse "https://doi.org/10.1198/jbes.2010.07136":doi:10.1198/jbes.2010.07136}.{p_end}
 
 {marker ref_base16}{...}
@@ -259,8 +259,7 @@ Efficient and Feasible Estimator." Working paper.
 {marker ref_base15}{...}
 {phang}
 Driscoll, John C., and Aart C. Kraay. 1998. "Consistent Covariance Matrix
-Estimation with Spatially Dependent Panel Data." {it:Review of Economics and
-Statistics} 80(4): 549-560.
+Estimation with Spatially Dependent Panel Data." {it:Review of Economics and Statistics} 80(4): 549-560.
 {browse "https://doi.org/10.1162/003465398557825":doi:10.1162/003465398557825}.{p_end}
 
 {marker ref_base17}{...}
@@ -283,7 +282,8 @@ Gaure, Simen. 2013. "OLS with Multiple High Dimensional Category Variables."
 
 {marker ref_lfe}{...}
 {phang}
-Gaure, S. 2013. "lfe: Linear group fixed effects." {it:The R Journal} 5(2): 104-116. {browse "https://doi.org/10.32614/RJ-2013-031":doi:10.32614/RJ-2013-031}{p_end}
+Gaure, S. 2013. "lfe: Linear group fixed effects." {it:The R Journal} 5(2): 104-116.
+{browse "https://doi.org/10.32614/RJ-2013-031":doi:10.32614/RJ-2013-031}{p_end}
 
 {marker ref_orig0}{...}
 {phang}
@@ -298,24 +298,24 @@ Halperin, I. 1962. "The product of projection operators." {it:Acta Scientiarum M
 {marker ref_base11}{...}
 {phang}
 Hestenes, Magnus R., and Eduard Stiefel. 1952. "Methods of Conjugate Gradients
-for Solving Linear Systems." {it:Journal of Research of the National Bureau of
-Standards} 49(6): 409-436.
+for Solving Linear Systems." {it:Journal of Research of the National Bureau of Standards} 49(6): 409-436.
 {browse "https://doi.org/10.6028/jres.049.044":doi:10.6028/jres.049.044}.{p_end}
 
 {marker ref_base10}{...}
 {phang}
 Irons, Bruce M., and Robert C. Tuck. 1969. "A Version of the Aitken Accelerator
-for Computer Iteration." {it:International Journal for Numerical Methods in
-Engineering} 1(3): 275-277.
+for Computer Iteration." {it:International Journal for Numerical Methods in Engineering} 1(3): 275-277.
 {browse "https://doi.org/10.1002/nme.1620010306":doi:10.1002/nme.1620010306}.{p_end}
 
 {marker ref_jw}{...}
 {phang}
-Jochmans, K. and M. Weidner. 2019. "Fixed-effect regressions on network data." {it:Econometrica} 87: 1543-1560. {browse "https://doi.org/10.3982/ECTA14605":doi:10.3982/ECTA14605}{p_end}
+Jochmans, K. and M. Weidner. 2019. "Fixed-effect regressions on network data." {it:Econometrica} 87: 1543-1560.
+{browse "https://doi.org/10.3982/ECTA14605":doi:10.3982/ECTA14605}{p_end}
 
 {marker ref_kss}{...}
 {phang}
-Kline, P., R. Saggio and M. Sølvsten. 2020. "Leave-out estimation of variance components." {it:Econometrica} 88: 1859-1898. {browse "https://doi.org/10.3982/ECTA16410":doi:10.3982/ECTA16410}{p_end}
+Kline, P., R. Saggio and M. Sølvsten. 2020. "Leave-out estimation of variance components." {it:Econometrica} 88: 1859-1898.
+{browse "https://doi.org/10.3982/ECTA16410":doi:10.3982/ECTA16410}{p_end}
 
 {marker ref_base18}{...}
 {phang}
@@ -326,8 +326,7 @@ Generalized Mixed-Effects Models with Crossed Random Effects." arXiv:2505.09552.
 {marker ref_base7}{...}
 {phang}
 Lovell, Michael C. 1963. "Seasonal Adjustment of Economic Time Series and
-Multiple Regression Analysis." {it:Journal of the American Statistical
-Association} 58(304): 993-1010.
+Multiple Regression Analysis." {it:Journal of the American Statistical Association} 58(304): 993-1010.
 {browse "https://doi.org/10.1080/01621459.1963.10480682":doi:10.1080/01621459.1963.10480682}.{p_end}
 
 {marker ref_base13}{...}
@@ -345,7 +344,8 @@ Covariance Matrix Estimation." {it:Review of Economic Studies} 61(4): 631-653.
 
 {marker ref_ls}{...}
 {phang}
-Paige, C. C. and M. A. Saunders. 1982. "LSQR: An algorithm for sparse linear equations and sparse least squares." {it:ACM Transactions on Mathematical Software} 8: 43-71. {browse "https://doi.org/10.1145/355984.355989":doi:10.1145/355984.355989}{p_end}
+Paige, C. C. and M. A. Saunders. 1982. "LSQR: An algorithm for sparse linear equations and sparse least squares." {it:ACM Transactions on Mathematical Software} 8: 43-71.
+{browse "https://doi.org/10.1145/355984.355989":doi:10.1145/355984.355989}{p_end}
 
 {marker ref_orig4}{...}
 {phang}
@@ -369,7 +369,8 @@ Fixed Effects Model." {it:Journal of Econometric Methods} 5(1): 143-152.
 
 {marker ref_st}{...}
 {phang}
-Spielman, D. A. and S. Teng. 2014. "Nearly linear time algorithms for preconditioning and solving symmetric, diagonally dominant linear systems." {it:SIAM Journal on Matrix Analysis and Applications} 35: 835-885. {browse "https://doi.org/10.1137/090771430":doi:10.1137/090771430}{p_end}
+Spielman, D. A. and S. Teng. 2014. "Nearly linear time algorithms for preconditioning and solving symmetric, diagonally dominant linear systems." {it:SIAM Journal on Matrix Analysis and Applications} 35: 835-885.
+{browse "https://doi.org/10.1137/090771430":doi:10.1137/090771430}{p_end}
 
 {marker ref_orig5}{...}
 {phang}

@@ -2,8 +2,8 @@
 * Ado-file:     regfeiv - instrumental-variable estimation with high-dimensional
 *               fixed effects, backed by the independent Rust native engine.
 * Author:       Weiwei Zheng
-* Version:      2.2.0
-* Date:         2026-12-24
+* Version:      2.2.1
+* Date:         2026-12-25
 * E-mail:       vivid_zheng@126.com
 * Homepage:     http://weiweizheng.eu.org
 * Copyright:    ETASeminar Since 2026
@@ -812,7 +812,7 @@ program define _regfeiv_post, eclass
 
     ereturn local cmd "regfeiv"
     ereturn local predict "regfe_p"
-    ereturn local regfe_version "2.2.0"
+    ereturn local regfe_version "2.2.1"
     ereturn local depvar "`depvar'"
     ereturn local endog "`endogvars'"
     ereturn local exogr "`exogvars'"

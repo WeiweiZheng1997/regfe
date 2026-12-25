@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.2.0 24dec2026}{...}
+{* *! version 2.2.1 25dec2026}{...}
 {vieweralsosee "[R] regress" "help regress"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "reghdfe" "help reghdfe"}{...}
@@ -47,7 +47,7 @@
                              {cmd:absorb(firm year#c.t)}{p_end}
 {synopt:{opt noconstant}}suppress the reported intercept{p_end}
 {synopt:{opt keepsingletons}}retain singleton observations{p_end}
-{synopt:{opth resid:uals(newvar)}}save estimation residuals{p_end}
+{synopt:{opth resid:uals(newvar)}}save estimation residuals in a new variable{p_end}
 {syntab:Inference}
 {synopt:{opth clus:ter(clustervars)}}cluster-robust standard errors (one or more
                              dimensions; multiway uses inclusion-exclusion){p_end}
@@ -485,8 +485,11 @@ After absorption, OLS is solved by Cholesky on the residualised cross-product
 ybar - xbar'{it:b}; and the covariance matrix is formed as a sandwich; see
 {help regfe##inference:Inference}.
 
+{pstd}For the worker-firm model see {help regfe##ref_akm:Abowd, Kramarz, and Margolis (1999)}. {help regfe##ref_jw:Jochmans and Weidner (2019)} explain how network structure affects the precision of the estimates. Estimating variance components requires additional care,
+as explained by {help regfe##ref_kss:Kline, Saggio, and Sølvsten (2020)}.{p_end}
+
 {pstd}
-{bf:Performance.} The table preserves the pre-2.1.25 benchmark and reports local run times (seconds) on a 22-thread
+{bf:Performance.} The table reports benchmark times in seconds on a 22-thread
 Intel Core Ultra 9 185H laptop running Stata 19.5 MP under Windows, comparing
 {helpb areg}, {helpb xtreg}, {helpb reghdfe}, {helpb xhdfe}, {helpb fereg}
 and {helpb regfe}. All models include {cmd:cluster(firm)}, an intercept and
@@ -757,6 +760,7 @@ small-sample correction; see
 reproduces the run-time table on another computer, see {helpb regfe_examples}.{p_end}
 
 {pstd}{bf:Setup}{p_end}
+{pstd}The occupation variable in {cmd:nlswork} is {cmd:occ_code}. Use the full name even when variable abbreviations are enabled.{p_end}
 {phang2}{stata "webuse nlswork, clear":webuse nlswork, clear}{p_end}
 
 {pstd}{bf:Two-way fixed effects}{p_end}
@@ -766,7 +770,7 @@ reproduces the run-time table on another computer, see {helpb regfe_examples}.{p
 {phang2}Equivalent to: {stata "xhdfe ln_wage tenure, absorb(idcode year) cluster(idcode)":xhdfe ln_wage tenure, absorb(idcode year) cluster(idcode)}{p_end}
 
 {pstd}{bf:Three-way fixed effects with residuals}{p_end}
-{phang2}{stata "regfe ln_wage tenure, absorb(idcode year occ) residuals(ehat)":regfe ln_wage tenure, absorb(idcode year occ) residuals(ehat)}{p_end}
+{phang2}{stata "regfe ln_wage tenure, absorb(idcode year occ_code) residuals(ehat)":regfe ln_wage tenure, absorb(idcode year occ_code) residuals(ehat)}{p_end}
 
 {pstd}{bf:Interaction of two absorbed effects}{p_end}
 {phang2}{stata "regfe ln_wage tenure, absorb(idcode year#occ_code) cluster(idcode)":regfe ln_wage tenure, absorb(idcode year#occ_code) cluster(idcode)}{p_end}
@@ -775,7 +779,7 @@ reproduces the run-time table on another computer, see {helpb regfe_examples}.{p
 {phang2}{stata "regfe ln_wage tenure, absorb(idcode year#c.ttl_exp) cluster(idcode)":regfe ln_wage tenure, absorb(idcode year#c.ttl_exp) cluster(idcode)}{p_end}
 
 {pstd}{bf:Multiway clustering}{p_end}
-{phang2}{stata "regfe ln_wage tenure, absorb(idcode year) cluster(idcode occ)":regfe ln_wage tenure, absorb(idcode year) cluster(idcode occ)}{p_end}
+{phang2}{stata "regfe ln_wage tenure, absorb(idcode year) cluster(idcode occ_code)":regfe ln_wage tenure, absorb(idcode year) cluster(idcode occ_code)}{p_end}
 
 {pstd}{bf:Newey-West standard errors}{p_end}
 {phang2}{stata "regfe ln_wage tenure, absorb(idcode year) vce(hac nw 3) time(year)":regfe ln_wage tenure, absorb(idcode year) vce(hac nw 3) time(year)}{p_end}
@@ -798,8 +802,6 @@ reproduces the run-time table on another computer, see {helpb regfe_examples}.{p
 {phang2}{stata "regfe ln_wage tenure hours, absorb(idcode year) cluster(idcode) wild(999) wildtest(tenure hours)":regfe ln_wage tenure hours, absorb(idcode year) cluster(idcode) wild(999) wildtest(tenure hours)}{p_end}
 {phang2}{stata "regfe ln_wage tenure, absorb(idcode year) cluster(idcode) wild(999) wildci(95)":regfe ln_wage tenure, absorb(idcode year) cluster(idcode) wild(999) wildci(95)}{p_end}
 
-{pstd}{bf:Use inside regflow}{p_end}
-{phang2}{stata "regflow, dep(ln_wage) ind(tenure) absorb(idcode year) cluster(idcode) model(regfe)":regflow, dep(ln_wage) ind(tenure) absorb(idcode year) cluster(idcode) model(regfe)}{p_end}
 
 {marker results}{...}
 {title:Stored results}
@@ -836,7 +838,7 @@ reproduces the run-time table on another computer, see {helpb regfe_examples}.{p
 {synopt:{cmd:e(wb_ci)}}null-imposed wild-bootstrap confidence intervals
                              (lower, upper){p_end}
 {synopt:{cmd:e(wb_ci_level)}}confidence level of {cmd:e(wb_ci)}{p_end}
-{synopt:{cmd:e(regfe_version)}}{cmd:2.2.0}{p_end}
+{synopt:{cmd:e(regfe_version)}}{cmd:2.2.1}{p_end}
 {synopt:{cmd:e(regfe_method)}}{cmd:direct}, {cmd:map,irons-tuck},
                              {cmd:schur,jacobi}, {cmd:schur,direct},
                              {cmd:schur,schwarz}, {cmd:schur,amg},
@@ -859,18 +861,16 @@ reproduces the run-time table on another computer, see {helpb regfe_examples}.{p
 {synopt:{cmd:e(wb_wald_p)}}bootstrap p-value of the joint test{p_end}
 {synopt:{cmd:e(wb_wald_df)}}number of tested coefficients{p_end}
 {synopt:{cmd:e(predict)}}{helpb regfe_p}{p_end}
+{synopt:{cmd:e(sample)}}1 if in the estimation sample, 0 otherwise{p_end}
 {p2colreset}{...}
-
-{pstd}For the worker-firm model see {help regfe##ref_akm:Abowd, Kramarz, and Margolis (1999)}. {help regfe##ref_jw:Jochmans and Weidner (2019)} connect precision to the network. Estimating variance components requires additional care, as explained by {help regfe##ref_kss:Kline, Saggio, and Sølvsten (2020)}.{p_end}
-
-{pstd}{cmd:e(sample)} marks retained observations. {cmd:residuals()} requires a new variable name.{p_end}
 
 {marker references}{...}
 {title:References}
 
 {marker ref_akm}{...}
 {phang}
-Abowd, J. M., F. Kramarz and D. N. Margolis. 1999. "High wage workers and high wage firms." {it:Econometrica} 67: 251-333. {browse "https://doi.org/10.1111/1468-0262.00020":doi:10.1111/1468-0262.00020}{p_end}
+Abowd, J. M., F. Kramarz and D. N. Margolis. 1999. "High wage workers and high wage firms." {it:Econometrica} 67: 251-333.
+{browse "https://doi.org/10.1111/1468-0262.00020":doi:10.1111/1468-0262.00020}{p_end}
 
 {marker ref_orig2}{...}
 {phang}
@@ -880,11 +880,13 @@ Technical Paper TP-2002-06, U.S. Census Bureau.{p_end}
 
 {marker ref_arellano}{...}
 {phang}
-Arellano, M. 1987. "Computing robust standard errors for within-groups estimators." {it:Oxford Bulletin of Economics and Statistics} 49: 431-434. {browse "https://doi.org/10.1111/j.1468-0084.1987.mp49004006.x":doi:10.1111/j.1468-0084.1987.mp49004006.x}{p_end}
+Arellano, M. 1987. "Computing robust standard errors for within-groups estimators." {it:Oxford Bulletin of Economics and Statistics} 49: 431-434.
+{browse "https://doi.org/10.1111/j.1468-0084.1987.mp49004006.x":doi:10.1111/j.1468-0084.1987.mp49004006.x}{p_end}
 
 {marker ref_cm}{...}
 {phang}
-Cameron, A. C. and D. L. Miller. 2015. "A practitioner's guide to cluster-robust inference." {it:Journal of Human Resources} 50: 317-372. {browse "https://doi.org/10.3368/jhr.50.2.317":doi:10.3368/jhr.50.2.317}{p_end}
+Cameron, A. C. and D. L. Miller. 2015. "A practitioner's guide to cluster-robust inference." {it:Journal of Human Resources} 50: 317-372.
+{browse "https://doi.org/10.3368/jhr.50.2.317":doi:10.3368/jhr.50.2.317}{p_end}
 
 {marker ref_orig22}{...}
 {phang}
@@ -896,8 +898,7 @@ Cameron, A. Colin, Jonah B. Gelbach, and Douglas L. Miller. 2008.
 {marker ref_orig23}{...}
 {phang}
 Cameron, A. Colin, Jonah B. Gelbach, and Douglas L. Miller. 2011. "Robust
-Inference with Multiway Clustering." {it:Journal of Business & Economic
-Statistics} 29(2): 238-249.
+Inference with Multiway Clustering." {it:Journal of Business & Economic Statistics} 29(2): 238-249.
 {browse "https://doi.org/10.1198/jbes.2010.07136":doi:10.1198/jbes.2010.07136}.{p_end}
 
 {marker ref_orig21}{...}
@@ -921,8 +922,7 @@ Efficient and Feasible Estimator." Working paper.
 {marker ref_orig20}{...}
 {phang}
 Driscoll, John C., and Aart C. Kraay. 1998. "Consistent Covariance Matrix
-Estimation with Spatially Dependent Panel Data." {it:Review of Economics and
-Statistics} 80(4): 549-560.
+Estimation with Spatially Dependent Panel Data." {it:Review of Economics and Statistics} 80(4): 549-560.
 {browse "https://doi.org/10.1162/003465398557825":doi:10.1162/003465398557825}.{p_end}
 
 {marker ref_orig27}{...}
@@ -959,7 +959,8 @@ Gaure, Simen. 2013. "OLS with Multiple High Dimensional Category Variables."
 
 {marker ref_lfe}{...}
 {phang}
-Gaure, S. 2013. "lfe: Linear group fixed effects." {it:The R Journal} 5(2): 104-116. {browse "https://doi.org/10.32614/RJ-2013-031":doi:10.32614/RJ-2013-031}{p_end}
+Gaure, S. 2013. "lfe: Linear group fixed effects." {it:The R Journal} 5(2): 104-116.
+{browse "https://doi.org/10.32614/RJ-2013-031":doi:10.32614/RJ-2013-031}{p_end}
 
 {marker ref_orig3}{...}
 {phang}
@@ -974,24 +975,24 @@ Halperin, I. 1962. "The product of projection operators." {it:Acta Scientiarum M
 {marker ref_orig9}{...}
 {phang}
 Hestenes, Magnus R., and Eduard Stiefel. 1952. "Methods of Conjugate Gradients
-for Solving Linear Systems." {it:Journal of Research of the National Bureau of
-Standards} 49(6): 409-436.
+for Solving Linear Systems." {it:Journal of Research of the National Bureau of Standards} 49(6): 409-436.
 {browse "https://doi.org/10.6028/jres.049.044":doi:10.6028/jres.049.044}.{p_end}
 
 {marker ref_orig10}{...}
 {phang}
 Irons, Bruce M., and Robert C. Tuck. 1969. "A Version of the Aitken Accelerator
-for Computer Iteration." {it:International Journal for Numerical Methods in
-Engineering} 1(3): 275-277.
+for Computer Iteration." {it:International Journal for Numerical Methods in Engineering} 1(3): 275-277.
 {browse "https://doi.org/10.1002/nme.1620010306":doi:10.1002/nme.1620010306}.{p_end}
 
 {marker ref_jw}{...}
 {phang}
-Jochmans, K. and M. Weidner. 2019. "Fixed-effect regressions on network data." {it:Econometrica} 87: 1543-1560. {browse "https://doi.org/10.3982/ECTA14605":doi:10.3982/ECTA14605}{p_end}
+Jochmans, K. and M. Weidner. 2019. "Fixed-effect regressions on network data." {it:Econometrica} 87: 1543-1560.
+{browse "https://doi.org/10.3982/ECTA14605":doi:10.3982/ECTA14605}{p_end}
 
 {marker ref_kss}{...}
 {phang}
-Kline, P., R. Saggio and M. Sølvsten. 2020. "Leave-out estimation of variance components." {it:Econometrica} 88: 1859-1898. {browse "https://doi.org/10.3982/ECTA16410":doi:10.3982/ECTA16410}{p_end}
+Kline, P., R. Saggio and M. Sølvsten. 2020. "Leave-out estimation of variance components." {it:Econometrica} 88: 1859-1898.
+{browse "https://doi.org/10.3982/ECTA16410":doi:10.3982/ECTA16410}{p_end}
 
 {marker ref_orig13}{...}
 {phang}
@@ -1009,8 +1010,7 @@ Generalized Mixed-Effects Models with Crossed Random Effects." arXiv:2505.09552.
 {marker ref_orig1}{...}
 {phang}
 Lovell, Michael C. 1963. "Seasonal Adjustment of Economic Time Series and
-Multiple Regression Analysis." {it:Journal of the American Statistical
-Association} 58(304): 993-1010.
+Multiple Regression Analysis." {it:Journal of the American Statistical Association} 58(304): 993-1010.
 {browse "https://doi.org/10.1080/01621459.1963.10480682":doi:10.1080/01621459.1963.10480682}.{p_end}
 
 {marker ref_orig25}{...}
@@ -1022,7 +1022,8 @@ Wildly Different Cluster Sizes." {it:Journal of Applied Econometrics} 32(2):
 
 {marker ref_mnw}{...}
 {phang}
-MacKinnon, J. G., M. Ø. Nielsen and M. D. Webb. 2023. "Cluster-robust inference: A guide to empirical practice." {it:Journal of Econometrics} 232: 272-299. {browse "https://doi.org/10.1016/j.jeconom.2022.04.001":doi:10.1016/j.jeconom.2022.04.001}{p_end}
+MacKinnon, J. G., M. Ø. Nielsen and M. D. Webb. 2023. "Cluster-robust inference: A guide to empirical practice." {it:Journal of Econometrics} 232: 272-299.
+{browse "https://doi.org/10.1016/j.jeconom.2022.04.001":doi:10.1016/j.jeconom.2022.04.001}{p_end}
 
 {marker ref_orig11}{...}
 {phang}
@@ -1058,7 +1059,8 @@ Partially Consistent Observations." {it:Econometrica} 16(1): 1-32.
 
 {marker ref_ls}{...}
 {phang}
-Paige, C. C. and M. A. Saunders. 1982. "LSQR: An algorithm for sparse linear equations and sparse least squares." {it:ACM Transactions on Mathematical Software} 8: 43-71. {browse "https://doi.org/10.1145/355984.355989":doi:10.1145/355984.355989}{p_end}
+Paige, C. C. and M. A. Saunders. 1982. "LSQR: An algorithm for sparse linear equations and sparse least squares." {it:ACM Transactions on Mathematical Software} 8: 43-71.
+{browse "https://doi.org/10.1145/355984.355989":doi:10.1145/355984.355989}{p_end}
 
 {marker ref_orig17}{...}
 {phang}
@@ -1068,13 +1070,15 @@ Effects Regression via a C++ Backend." Version 2.35.0.
 
 {marker ref_boot}{...}
 {phang}
-Roodman, D., J. G. MacKinnon, M. Ø. Nielsen and M. D. Webb. 2019. "Fast and wild: Bootstrap inference in Stata using boottest." {it:Stata Journal} 19: 4-60. {browse "https://doi.org/10.1177/1536867X19830877":doi:10.1177/1536867X19830877}{p_end}
+Roodman, D., J. G. MacKinnon, M. Ø. Nielsen and M. D. Webb. 2019. "Fast and wild: Bootstrap inference in Stata using boottest." {it:Stata Journal} 19: 4-60.
+{browse "https://doi.org/10.1177/1536867X19830877":doi:10.1177/1536867X19830877}{p_end}
 
 {marker ref_orig16}{...}
 {phang}
 Schmieder, Johannes F. 2026. "{helpb fereg}: Fast High-Dimensional Fixed-Effects
 Regressions in Stata." CEPR Discussion Paper No. 22170.
-{browse "https://cepr.org/publications/dp22170":https://cepr.org/publications/dp22170}. Author's copy:
+{browse "https://cepr.org/publications/dp22170":https://cepr.org/publications/dp22170}.
+Author's copy:
 {browse "https://johannes-schmieder.com/papers/fereg.pdf":https://johannes-schmieder.com/papers/fereg.pdf}.{p_end}
 
 {marker ref_orig7}{...}
@@ -1085,7 +1089,8 @@ Fixed Effects Model." {it:Journal of Econometric Methods} 5(1): 143-152.
 
 {marker ref_st}{...}
 {phang}
-Spielman, D. A. and S. Teng. 2014. "Nearly linear time algorithms for preconditioning and solving symmetric, diagonally dominant linear systems." {it:SIAM Journal on Matrix Analysis and Applications} 35: 835-885. {browse "https://doi.org/10.1137/090771430":doi:10.1137/090771430}{p_end}
+Spielman, D. A. and S. Teng. 2014. "Nearly linear time algorithms for preconditioning and solving symmetric, diagonally dominant linear systems." {it:SIAM Journal on Matrix Analysis and Applications} 35: 835-885.
+{browse "https://doi.org/10.1137/090771430":doi:10.1137/090771430}{p_end}
 
 {marker ref_orig24}{...}
 {phang}
@@ -1095,14 +1100,16 @@ Errors." Queen's Economics Department Working Paper No. 1315.
 
 {marker ref_white}{...}
 {phang}
-White, H. 1980. "A heteroskedasticity-consistent covariance matrix estimator and a direct test for heteroskedasticity." {it:Econometrica} 48: 817-838. {browse "https://doi.org/10.2307/1912934":doi:10.2307/1912934}{p_end}
+White, H. 1980. "A heteroskedasticity-consistent covariance matrix estimator and a direct test for heteroskedasticity." {it:Econometrica} 48: 817-838.
+{browse "https://doi.org/10.2307/1912934":doi:10.2307/1912934}{p_end}
 
 {marker author}{...}
 {title:Author}
 
 {phang2}{it:{opt Weiwei ZHENG}}{p_end}
 {phang2}{it:Email: vivid_zheng@126.com}{p_end}
-{phang2}Homepage: {browse "https://weiweizheng.eu.org":https://weiweizheng.eu.org}{p_end}
+{phang2}Homepage:
+{browse "https://weiweizheng.eu.org":https://weiweizheng.eu.org}{p_end}
 
 {marker seealso}{...}
 {title:Also see}
